@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="三班注册">
+<title>注册 · 2025级三班</title>
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<style>
+  html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#222;background:#f4f5f6;}
+  #topbar{position:relative;height:50px;background:#2b5c8f;color:#fff;text-align:center;line-height:50px;font-size:17px;font-weight:600;}
+  .wrap{padding:14px 12px 30px;}
+  .card{background:#fff;border:1px solid #e2e2e2;border-radius:8px;padding:20px 16px;}
+  .fld{margin-bottom:15px;}
+  .fld label{display:block;font-size:13px;color:#888;margin-bottom:6px;}
+  .fld input{width:100%;border:1px solid #d5d5d5;border-radius:7px;padding:11px 12px;font-size:15px;outline:none;background:#fff;font-family:inherit;box-sizing:border-box;-webkit-appearance:none;}
+  .fld input:focus{border-color:#2b5c8f;}
+  .err{color:#c00;font-size:13px;min-height:19px;margin:2px 0 8px;line-height:1.5;}
+  .btn{width:100%;background:#2b5c8f;color:#fff;border:0;border-radius:7px;padding:12px;font-size:15px;cursor:pointer;margin-top:2px;}
+  .btn:active{opacity:.8;}
+  .btn:disabled{opacity:.5;}
+  .btn2{width:100%;background:#f0f2f5;color:#555;border:0;border-radius:7px;padding:12px;font-size:15px;cursor:pointer;margin-top:9px;}
+  .tip{text-align:center;color:#999;font-size:12px;line-height:1.7;margin-top:16px;}
+  .ok-ill{display:block;margin:6px auto 12px;}
+  .ok-t{text-align:center;font-size:18px;font-weight:700;color:#2b5c8f;margin:4px 0 8px;}
+  .ok-s{text-align:center;font-size:13px;color:#888;line-height:1.7;margin-bottom:16px;}
+  #toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:9px 16px;border-radius:6px;font-size:14px;z-index:50;}
+  #toast[hidden]{display:none;}
+</style>
+</head>
+<body>
+
+<div id="topbar">注册</div>
+<div class="wrap"><div class="card" id="box">
+  <div class="fld"><label for="name">昵称</label><input id="name" type="text" maxlength="13" placeholder="你的名字（最多13个字）" autocomplete="off"></div>
+  <div class="fld"><label for="pwd">密码</label><input id="pwd" type="password" placeholder="至少 2 位" autocomplete="off"></div>
+  <div class="fld"><label for="pwd2">确认密码</label><input id="pwd2" type="password" placeholder="再输一次密码" autocomplete="off"></div>
+  <div class="err" id="err"></div>
+  <button class="btn" id="ok">注册</button>
+  <button class="btn2" id="back">已有账号，去登录</button>
+</div>
+<div class="tip">2025级三班 · 注册后自动登录<br>昵称是班里唯一标识，请认真填写</div></div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+  var SUPA='https://bxpqhpwzixoorkuhjqdx.supabase.co';
+  var KEY='sb_publishable_MjcSgeBElRgwqh1zmvwoKg_igV4awC9';
+  var API=SUPA+'/rest/v1/';
+  var KEY_USER='cg3z_forum_user';
+
+  function $(id){return document.getElementById(id);}
+  function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(function(){t.hidden=true;},1800);}
+  function eq(v){return 'eq.'+encodeURIComponent(v==null?'':v);}
+  function sb(path,opts){
+    opts=opts||{};
+    var headers={'apikey':KEY,'Authorization':'Bearer '+KEY};
+    if(opts.headers)for(var k in opts.headers)headers[k]=opts.headers[k];
+    var o={method:opts.method||'GET',headers:headers,body:opts.body};
+    return fetch(API+path,o).then(function(r){
+      if(!r.ok)return r.text().then(function(t){throw new Error('HTTP '+r.status+' '+t.slice(0,80));});
+      if(r.status===204)return null;
+      return r.json();
+    });
+  }
+
+  // 纯 JS SHA-256，和 APP / 论坛完全同一套
+  function sha256js(str){
+    function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+    var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var bytes=[];
+    for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);
+      if(c<128)bytes.push(c);else if(c<2048){bytes.push(192|(c>>6),128|(c&63));}
+      else{bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63));}}
+    var bitLen=bytes.length*8;bytes.push(0x80);
+    while(bytes.length%64!==56)bytes.push(0);
+    bytes.push(0,0,0,0,(bitLen>>>24)&255,(bitLen>>>16)&255,(bitLen>>>8)&255,bitLen&255);
+    var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],w=new Array(64);
+    for(var j=0;j<bytes.length;j+=64){
+      for(var t=0;t<16;t++)w[t]=(bytes[j+t*4]<<24)|(bytes[j+t*4+1]<<16)|(bytes[j+t*4+2]<<8)|bytes[j+t*4+3];
+      for(t=16;t<64;t++){var s0=rotr(w[t-15],7)^rotr(w[t-15],18)^(w[t-15]>>>3);var s1=rotr(w[t-2],17)^rotr(w[t-2],19)^(w[t-2]>>>10);w[t]=(w[t-16]+s0+w[t-7]+s1)|0;}
+      var a=H[0],b=H[1],c2=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(t=0;t<64;t++){var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);var ch=(e&f)^(~e&g);var t1=(h+S1+ch+K[t]+w[t])|0;var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);var maj=(a&b)^(a&c2)^(b&c2);var t2=(S0+maj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c2;c2=b;b=a;a=(t1+t2)|0;}
+      H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c2)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+    }
+    return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8);}).join('');
+  }
+
+  function success(name){
+    $('box').innerHTML='<svg class="ok-ill" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#2b5c8f" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>'+
+      '<div class="ok-t">注册成功</div><div class="ok-s">欢迎你，'+esc(name)+'<br>已经自动登录，可以直接进 APP 了</div>'+
+      '<button class="btn" id="enter">进入班级 APP</button>';
+    $('enter').onclick=function(){location.href='/';};
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  $('back').onclick=function(){location.href='/';};
+  $('ok').onclick=function(){
+    var name=$('name').value.replace(/^\s+|\s+$/g,''),p1=$('pwd').value,p2=$('pwd2').value;
+    $('err').textContent='';
+    if(!name){$('err').textContent='请填写昵称';return;}
+    if(name.length>13){$('err').textContent='昵称最多 13 个字';return;}
+    if(p1.length<2){$('err').textContent='密码至少 2 位';return;}
+    if(p1!==p2){$('err').textContent='两次密码不一致';return;}
+    var btn=$('ok');btn.disabled=true;btn.textContent='注册中…';
+    sb('users?select=nickname&nickname='+eq(name)).then(function(rows){
+      if(rows&&rows.length){$('err').textContent='这个昵称已经有人用了，换一个吧';btn.disabled=false;btn.textContent='注册';return;}
+      var hash=sha256js(p1);
+      return sb('users',{method:'POST',headers:{'content-type':'application/json','Prefer':'return=representation'},
+        body:JSON.stringify({nickname:name,password_hash:hash,signature:'',created_at:new Date().toISOString()})
+      }).then(function(rs){
+        try{localStorage.setItem(KEY_USER,JSON.stringify({name:name,hash:hash,id:rs&&rs[0]?rs[0].id:''}));}catch(e){}
+        success(name);
+      });
+    }).catch(function(e){
+      $('err').textContent='注册失败：'+(e.message||'请稍后重试');
+      btn.disabled=false;btn.textContent='注册';
+    });
+  };
+
+  // 回车快速注册
+  ['name','pwd','pwd2'].forEach(function(id){
+    $(id).addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13){$('ok').click();}});
+  });
+})();
+</script>
+</body>
+</html>
