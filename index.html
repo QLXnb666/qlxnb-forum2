@@ -901,6 +901,105 @@
   @media (prefers-reduced-motion: reduce) {
     .marquee span, .marquee-bottom span, h1, .blink-gif, .blink, .tag-hot, .sysnote { animation: none; }
   }
+
+  /* ================= 右下角上下浮动客服（复刻 shumin 外观） ================= */
+  .kefu {
+    position: fixed;
+    right: 10px;
+    bottom: 110px;
+    width: 92px;
+    z-index: 9700;
+    text-align: center;
+    font-family: SimHei, '黑体', sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    color: #ffffff;
+    border: 3px solid #ffff00;
+    background: linear-gradient(180deg, #00cc00, #006600);
+    padding: 8px 4px;
+    cursor: pointer;
+    text-shadow: 1px 1px 0 #000;
+    animation: bounce 1s ease-in-out infinite;
+    user-select: none;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+
+  /* ================= 雷霆大礼包选项弹窗（复刻 shumin 外观） ================= */
+  .popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 92%;
+    max-width: 440px;
+    z-index: 9999;
+    background: #ffffff;
+    border: 4px outset #cccccc;
+    box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.4);
+    font-family: SimSun, '宋体', serif;
+    color: #000;
+  }
+  .popup-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, #0055ff, #0000aa);
+    color: #ffffff;
+    font-family: SimHei, '黑体', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 4px 6px;
+    border-bottom: 2px solid #000;
+  }
+  .popup-x {
+    width: 22px;
+    height: 20px;
+    font-size: 14px;
+    line-height: 1;
+    font-weight: bold;
+    color: #000;
+    background: #e0e0e0;
+    border: 2px outset #ffffff;
+    cursor: pointer;
+    padding: 0;
+  }
+  .popup-body {
+    padding: 14px 12px;
+    font-size: 13px;
+    text-align: center;
+  }
+  .popup-body p { margin: 0.35em 0; }
+  .popup-big {
+    font-family: SimHei, '黑体', sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ff0000;
+  }
+  .popup-foot {
+    padding: 10px 12px 14px;
+    text-align: center;
+    border-top: 1px solid #ccc;
+    background: #f5f5f5;
+  }
+  .popup .btn-rainbow { display: block; width: 100%; margin: 0 0 8px; text-align: center; box-sizing: border-box; }
+  .popup .btn-rainbow:last-child { margin-bottom: 0; }
+  .btn-plain {
+    font-size: 13px;
+    padding: 7px 18px;
+    border: 3px outset #cccccc;
+    background: #e8e8e8;
+    color: #333;
+    cursor: pointer;
+    margin: 4px;
+  }
+  @media (max-width: 640px) {
+    .kefu { width: 70px; font-size: 11px; bottom: 70px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1247,6 +1346,33 @@
       <p>您是本站第 <span class="counter">0001145</span> 位访客</p>
     </footer>
 
+  </div>
+
+
+  <!-- 右下角上下浮动客服（复刻 shumin 外观，点击弹出大礼包选项） -->
+  <div class="kefu" id="kefuBtn" onclick="openGiftPopup()">💬 在线<br>客服</div>
+
+  <!-- 雷霆大礼包 — 请选择（内容与外观同 shumin，按钮换成 CGZX 自己的） -->
+  <div class="popup" id="giftPopup" role="dialog" aria-modal="true" aria-labelledby="giftPopupTitle">
+    <div class="popup-title" id="giftPopupTitle">
+      <span>雷霆大礼包 — 请选择</span>
+      <button class="popup-x" onclick="closeGiftPopup()" aria-label="关闭">×</button>
+    </div>
+    <div class="popup-body">
+      <p class="popup-big">🎉 恭喜您！您是本站第 1145 位访客（真的，不是假的）</p>
+      <p>点击下方按钮领取 <b>雷霆大礼包</b>：</p>
+      <p style="font-size:12px;line-height:1.5;">
+        ✅ 土豆服务器 1TB 空间<br>
+        ✅ 不信 20.0 APK 一份<br>
+        ✅ 喵喵喵语音留言墙
+      </p>
+    </div>
+    <div class="popup-foot">
+      <a class="btn-rainbow" href="https://bxpqhpwzixoorkuhjqdx.supabase.co/storage/v1/object/public/post-images/client.apk?download=%E4%B8%8D%E4%BF%A1-20.0.apk" onclick="closeGiftPopup()">📱 雷霆安卓 APK（不信 20.0）</a>
+      <a class="btn-rainbow" href="https://cgzx202503.pages.dev/" target="_blank" rel="noopener" onclick="closeGiftPopup()">💻 雷霆网页聊天（进聊天站）</a>
+      <a class="btn-rainbow" href="#voice" onclick="closeGiftPopup()">🎤 雷霆语音留言墙</a>
+      <button class="btn-plain" type="button" onclick="closeGiftPopup()">残忍关闭</button>
+    </div>
   </div>
 
   <!-- 底部跑马灯 -->
@@ -1937,6 +2063,13 @@
   function notYet(msg) {
     setTimeout(function () { alert(msg); }, 30);
   }
+
+  /* ================= 右下角客服 → 雷霆大礼包选项弹窗 ================= */
+  function openGiftPopup()  { var el = document.getElementById('giftPopup'); if (el) el.style.display = 'block'; }
+  function closeGiftPopup() { var el = document.getElementById('giftPopup'); if (el) el.style.display = 'none'; }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeGiftPopup();
+  });
 </script>
 </body>
 </html>
