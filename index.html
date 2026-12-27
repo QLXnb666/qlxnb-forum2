@@ -1363,6 +1363,11 @@
       title.textContent = '访问被禁止';
       desc.innerHTML = '根据您的确认，您存在<b>癫痫病史或光敏性癫痫</b>。本站包含闪烁的灯光、快速变换的图形与弹窗，可能诱发光敏性癫痫发作，因此无法向您提供访问。';
       detail.innerHTML = '<b>限制原因：</b>光敏性癫痫风险<br>建议您咨询专业医生，了解相关健康注意事项。';
+    } else if (kind === 'old') {
+      blockReturnTo = 'age';
+      title.textContent = '您无法访问此内容';
+      desc.innerHTML = '您必须在 <b>60 周岁以内</b> 才能访问本站。根据您填写的出生日期，您已超过最高年龄要求。';
+      detail.innerHTML = '<b>限制原因：</b>老人家肾虚，扛不住';
     } else {
       blockReturnTo = 'age';
       title.textContent = '您无法访问此内容';
@@ -1408,7 +1413,11 @@
     }
     ageErr.classList.remove('show');
     var age = calcAge(y, m, d);
-    if (age >= 18) {
+    if (age > 60) {
+      lastAge = age;
+      lastDateText = y + ' 年 ' + m + ' 月 ' + d + ' 日';
+      showBlock('old');
+    } else if (age >= 18) {
       hide(gateAge);
       show(gateAd);
     } else {
