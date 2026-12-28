@@ -43,7 +43,7 @@ if (clickBtn) {
 }
 
 // Scary page logic
-if (window.location.pathname.includes('scary.html')) {
+if (/(?:scary\.html|\/scary\/?)$/.test(window.location.pathname)) {
     // Play audio on first user interaction (browser policy)
     const audio = document.getElementById('scary-audio');
     let audioPlayed = false;
