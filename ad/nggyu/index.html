@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>多米诺的色图站</title>
+  <script type="module" crossorigin src="./assets/index-D-rqktYa.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B6Gz_UkB.css">
+</head>
+
+<body>
+  <!-- 第一屏：成年门槛 -->
+  <section id="hero">
+    <div class="hero-content">
+      <div class="hub-logo">
+        <span class="white-text">多米诺的</span>
+        <span class="orange-box">色图站</span>
+      </div>
+      <div class="warning-box">
+        <h3>警告：仅限成年人浏览</h3>
+        <p class="subtitle">“永远不会给你上”</p>
+      </div>
+      <button id="enter-btn" class="hub-btn">
+        我同意 / 进入
+      </button>
+      <p class="terms">点击进入，即表示您已年满18岁。</p>
+    </div>
+  </section>
+
+  <!-- 第二屏：内容页 -->
+  <section id="app-content">
+    <nav class="hub-nav">
+      <div class="hub-logo mini">
+        <span class="white-text">多米诺的</span>
+        <span class="orange-box">色图站</span>
+      </div>
+      <div class="nav-links">
+        <span>精品</span>
+        <span>同志</span>
+        <span>模特</span>
+      </div>
+    </nav>
+
+    <div class="content-wrapper">
+      <div class="section-header">
+        <h2>推荐</h2>
+      </div>
+
+      <div class="action-grid">
+        <div class="card tube-card" id="video-trigger">
+          <div class="thumbnail-placeholder">
+            <span class="duration">10:24</span>
+            <span class="hd-badge">高清</span>
+            <div class="play-overlay">▶</div>
+          </div>
+          <div class="card-info">
+            <h3>【无码】绝密私人珍藏视频流出 (1080P)</h3>
+            <p class="meta">99% 匹配 • 200 万次观看</p>
+          </div>
+        </div>
+
+        <a href="https://b.dominoh.com" target="_blank" rel="noopener" class="card tube-card">
+          <div class="thumbnail-placeholder link-thumb">
+            <span class="live-badge">直播</span>
+          </div>
+          <div class="card-info">
+            <h3>站长的B站主页</h3>
+            <p class="meta">多米诺官方 • 已认证</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="comments-section">
+        <div class="comment-header">
+          <h2>来都来了，留个言再走</h2>
+        </div>
+        <div id="tcomment"></div>
+      </div>
+
+      <footer>
+        <div class="footer-links">
+          <p class="copyright">© 2024 多米诺的色图站 版权所有</p>
+          <div class="links">
+            <span>浏览：<span id="busuanzi_value_site_pv">114514</span></span>
+            <span class="separator">|</span>
+            <span>原作：多米诺</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- 视频弹窗 -->
+  <div id="video-modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <video id="main-video" controls>
+        <source src="gaveyouup.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+
+</body>
+
+</html>
