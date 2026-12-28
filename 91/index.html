@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Chinese homemade video</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100%;background:#fff;color:#000;
+  font-family:'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{text-decoration:underline;-webkit-tap-highlight-color:transparent}
+
+/* ===== 复古免责声明主页（浅色，同原站） ===== */
+#age-modal{min-height:100vh;padding:36px 4% 80px 22%;font-size:15.5px;line-height:1.75}
+
+/* 顶部警告图 */
+.warn-img{display:block;width:72%;max-width:980px;margin:0 0 26px}
+
+.line{margin-bottom:13px}
+.red-link{color:#e00000;font-weight:700}
+.blue-link{color:#0000cc}
+
+/* RTA 标记（描边字） */
+.rta{display:inline-block;margin-top:46px;color:#fff;
+  -webkit-text-stroke:1.6px #666;
+  font-family:Arial,Helvetica,sans-serif;
+  font-weight:900;font-style:italic;font-size:26px;letter-spacing:2px}
+.rta sup{-webkit-text-stroke:0;color:#666;font-size:11px;letter-spacing:0;font-style:normal}
+
+@media(max-width:768px){
+  #age-modal{padding:20px 6% 60px 8%}
+  .warn-img{width:100%}
+}
+
+/* ===== 加载层 ===== */
+#loader{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;z-index:8000}
+.spinner{width:28px;height:28px;border:2px solid #ccc;border-top-color:#333;border-radius:50%;animation:spin .9s linear infinite}
+#loader-txt{color:#666;font-size:12px;font-family:'Courier New',monospace;letter-spacing:.05em}
+
+/* ===== 错误层 ===== */
+#error-box{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;padding:30px;text-align:center;z-index:8500}
+#error-box h3{color:#e00000;font-size:18px;font-family:'Courier New',monospace}
+#error-box p{color:#444;font-size:13px;max-width:360px;line-height:1.7;white-space:pre-line}
+#err-reload{margin-top:8px;padding:8px 26px;background:none;border:1px solid #999;color:#000;font-family:'Courier New',monospace;font-size:13px;cursor:pointer}
+#err-reload:hover{border-color:#000}
+
+/* ===== 播放器（原生 video） ===== */
+#player-wrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000;z-index:700}
+#main-video{width:100%;height:100%;object-fit:contain;background:#000;outline:none}
+@media(orientation:portrait) and (max-width:768px){
+  #main-video{object-fit:cover}
+}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- 年龄验证 / 免责声明 -->
+<div id="age-modal">
+  <img class="warn-img" src="warn.png" alt="警告：本站只適合十八歲或以上人士觀看。LEGAL DISCLAIMER WARNING"/>
+
+  <p class="line">91porn主旨：娱乐大家，不作恶</p>
+  <p class="line">注意保护隐私。拒绝乱伦、暴力、偷拍、吸毒、迷奸及涉及未成年（18周岁以下）的一切行为。我们呼吁共同抵制和谴责所有形式的网络人肉搜索、网络勒索、网络欺凌等行为。<br/>大陆人士请不要访问本站<br/>
+    <a id="yes-btn" class="red-link" href="#">我已年满18岁，并且我不在中国大陆</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a id="no-btn" class="red-link" href="#">否，我要离开</a>
+  </p>
+
+  <p class="line">本网站永久免费，凡是需要先买VIP，和注册账号才能看的都是假网站！<a id="fake-check" class="blue-link" href="#">点此查看网站是否是真的</a></p>
+
+  <p class="line">You need to be at least 18 years to access this website. Please confirm below that you are at least 18 years or use the "Cancel" button to leave.</p>
+
+  <p class="line"><a id="yes-btn2" class="blue-link" href="#">Yes, I am at least 18 years old.</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a id="no-btn2" class="blue-link" href="#">Cancel</a></p>
+
+  <div class="rta">RTA<sup>®</sup></div>
+</div>
+
+<!-- 加载中 -->
+<div id="loader">
+  <div class="spinner"></div>
+  <div id="loader-txt">正在读取 GitHub Release…</div>
+</div>
+
+<!-- 错误提示 -->
+<div id="error-box">
+  <h3>⚠ 加载失败</h3>
+  <p id="err-msg">无法获取视频列表，请检查仓库配置。</p>
+  <button id="err-reload">重新加载</button>
+</div>
+
+<!-- 播放区（原生 video 控件） -->
+<div id="player-wrap">
+  <video id="main-video" controls autoplay playsinline webkit-playsinline preload="auto"></video>
+</div>
+
+<script>
+var VIDEO_URL = "https://vdse.bdstatic.com//1a99a514be66b46a583a49d645d8c159.mp4?authorization=bce-auth-v1%2F40f207e648424f47b2e3dfbb1014b1a5%2F2026-12-27T07%3A34%3A04Z%2F-1%2Fhost%2F5de6657fa94931345facef7baee7f2b56a4e51e7df10430a1a65dabe9bf30b1b&vid=17415174222509815591";
+function gid(id){ return document.getElementById(id); }
+function show(id,flex){ gid(id).style.display = flex ? 'flex' : 'block'; }
+function hide(id){ gid(id).style.display = 'none'; }
+
+function loadFirstVideo(){
+  var video = gid('main-video');
+  video.src = VIDEO_URL;
+  video.load();
+  video.muted = true;
+  var p = video.play();
+  if(p && typeof p.then === 'function'){
+    p.then(function(){
+      video.muted = false;
+      video.volume = 1;
+      video.play().catch(function(){ video.muted = true; });
+    }).catch(function(){
+      video.muted = true;
+      video.play().catch(function(){});
+    });
+  }
+}
+
+function startPlayback(){
+  hide('age-modal');
+  hide('loader');
+  show('player-wrap', true);
+  loadFirstVideo();
+}
+
+function denyAccess(){
+  gid('age-modal').innerHTML =
+    '<p class="line" style="margin-top:60px">根据相关法律法规，未满18岁用户无法访问本站内容。</p>' +
+    '<p class="line"><a class="red-link" href="https://www.gov.cn/" rel="noopener">离开本页</a></p>';
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  ['yes-btn','yes-btn2'].forEach(function(id){
+    gid(id).addEventListener('click', function(e){ e.preventDefault(); startPlayback(); });
+  });
+  ['no-btn','no-btn2'].forEach(function(id){
+    gid(id).addEventListener('click', function(e){ e.preventDefault(); denyAccess(); });
+  });
+  gid('fake-check').addEventListener('click', function(e){ e.preventDefault(); });
+  gid('err-reload').addEventListener('click', function(){ location.reload(); });
+});
+</script>
+</body>
+</html>
