@@ -1000,6 +1000,91 @@
     .kefu { width: 70px; font-size: 11px; bottom: 70px; }
   }
 
+
+  /* ================= 新增关卡：ScayCute 萌猫 → 惊吓（插在小姐姐广告之后） ================= */
+  #gateCat { background: #181818; padding: 0; z-index: 9200; color: #f8f8f8; }
+  #gateCat .cat-stage {
+    position: relative; width: 100%; min-height: 100vh; margin: 0 !important;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    font-family: 'Segoe UI', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  #gateCat .cat-cute {
+    position: absolute; inset: 0;
+    background: url('scaycute/cute-cat.jpg') no-repeat center center;
+    background-size: cover;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .6s;
+  }
+  #gateCat .cat-card {
+    background: rgba(255,255,255,.15); border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(31,38,135,.37);
+    padding: 2rem 2.6rem; text-align: center; backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px); max-width: 90vw;
+  }
+  #gateCat .cat-card .cat-tip { font-size: 13px; color: #fff; text-shadow: 0 1px 4px #000; margin: 0 0 4px; }
+  #gateCat .cat-btn {
+    font-size: 2rem; padding: 1rem 2.5rem; border: none; border-radius: 12px;
+    background: linear-gradient(90deg, #ff003c, #ff7b00); color: #fff;
+    box-shadow: 0 2px 12px rgba(255,0,60,.2); cursor: pointer;
+    transition: transform .2s, box-shadow .2s; animation: catPulse 1.5s infinite;
+  }
+  #gateCat .cat-btn:hover { transform: scale(1.08); box-shadow: 0 4px 24px rgba(255,0,60,.4); }
+  @keyframes catPulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,0,60,.7); }
+    70% { box-shadow: 0 0 0 16px rgba(255,0,60,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,0,60,0); }
+  }
+  #gateCat .cat-scary { display: none; position: absolute; inset: 0; overflow-y: auto; }
+  #gateCat.cat-scared .cat-cute { opacity: 0; pointer-events: none; }
+  #gateCat.cat-scared .cat-scary { display: flex; align-items: center; justify-content: center; }
+  #gateCat .cat-video {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover;
+    filter: brightness(.5) contrast(1.2) saturate(1.2); pointer-events: none; z-index: 0;
+  }
+  #gateCat .cat-info {
+    position: relative; z-index: 2; padding: 1.1rem .8rem; text-align: center;
+    max-width: 360px; width: 94vw; margin: 0 auto;
+    background: rgba(24,24,24,.72); border-radius: 14px;
+    box-shadow: 0 0 32px rgba(255,0,60,.25); backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px); border: 1.5px solid rgba(255,255,255,.12);
+    font-size: 12px; line-height: 1.65;
+  }
+  #gateCat .cat-h1 {
+    font-size: 1.05rem; color: #ff003c; letter-spacing: 2px; margin: 0 0 .5rem;
+    text-shadow: 2px 2px 8px #000, 0 0 12px #ff003c;
+    animation: catGlitch 1.2s infinite linear alternate-reverse;
+  }
+  @keyframes catGlitch {
+    0% { text-shadow: 2px 0 #ff003c, -2px 0 #00fff7; }
+    20% { text-shadow: -2px -2px #00fff7, 2px 2px #ff003c; }
+    40% { text-shadow: 2px 2px #ff003c, -2px -2px #00fff7; }
+    60% { text-shadow: -2px 2px #00fff7, 2px -2px #ff003c; }
+    80% { text-shadow: 2px -2px #ff003c, -2px 2px #00fff7; }
+    100% { text-shadow: -2px 0 #00fff7, 2px 0 #ff003c; }
+  }
+  #gateCat .cat-info p { margin: 2px 0; color: #f8f8f8; word-break: break-all; animation: catFlicker 1.3s infinite alternate; }
+  @keyframes catFlicker { from { opacity: .72; } to { opacity: 1; } }
+  #gateCat .cat-warn { color: #ff003c !important; font-weight: bold; margin-top: 8px !important; }
+  #gateCat .cat-next {
+    display: none; margin-top: 12px; width: 100%; padding: 10px 12px;
+    border: 3px outset #ffff00; background: linear-gradient(180deg, #ffcc00, #ff6600);
+    color: #000; font-family: SimHei, '黑体', sans-serif; font-size: 15px; font-weight: bold;
+    cursor: pointer;
+  }
+  #gateCat .cat-flash {
+    display: none; position: fixed; inset: 0; background: rgba(255,0,0,.72);
+    z-index: 9900; pointer-events: none; transition: opacity .5s;
+  }
+  #gateCat .cat-face {
+    display: none; position: fixed; top: 50%; left: 50%; z-index: 9901;
+    transform: translate(-50%, -50%) scale(1.15); width: 60vw; max-width: 420px;
+    pointer-events: none; transition: opacity .5s;
+  }
+  @media (max-width: 640px) {
+    #gateCat .cat-btn { font-size: 1.5rem; padding: .8rem 1.8rem; }
+    #gateCat .cat-card { padding: 1.4rem 1.5rem; }
+  }
+
 </style>
 </head>
 <body>
@@ -1095,6 +1180,48 @@
       </div>
       <p class="ad-foot">点击即表示同意《用户协议》· © 2026 同城交友 版权所有</p>
     </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     新增关卡：ScayCute 萌猫 → 惊吓（小姐姐广告之后）
+     ============================================================ -->
+<div class="gate" id="gateCat" role="dialog" aria-modal="true" aria-label="可爱的小猫咪">
+  <div class="cat-stage">
+    <div class="cat-cute" id="catCute">
+      <div class="cat-card">
+        <p class="cat-tip">🐱 咦？刚刚那位小妹妹没聊成…</p>
+        <p class="cat-tip">先来摸摸这只可爱的小猫咪吧～</p>
+        <button class="cat-btn" id="catClick" type="button">Click Here</button>
+      </div>
+    </div>
+    <div class="cat-scary" id="catScary">
+      <video class="cat-video" id="catVideo" autoplay loop muted playsinline>
+        <source src="scaycute/scary-video.mp4" type="video/mp4">
+      </video>
+      <audio id="catAudio" preload="auto">
+        <source src="scaycute/scary-audio.mp3" type="audio/mpeg">
+      </audio>
+      <div class="cat-info">
+        <h1 class="cat-h1">SCAYAR STEALS YOUR INFORMATION!</h1>
+        <p>IP Address: <span id="catIp">Not available (API key required)</span></p>
+        <p>Device Type: <span id="catDevice">Loading...</span></p>
+        <p>Browser: <span id="catBrowser"></span></p>
+        <p>Operating System: <span id="catOs"></span></p>
+        <p>Language: <span id="catLang"></span></p>
+        <p>Screen Size: <span id="catScreen"></span></p>
+        <p>CPU Cores: <span id="catCpu"></span></p>
+        <p>Referrer: <span id="catRef"></span></p>
+        <p>Cookies Enabled: <span id="catCookies"></span></p>
+        <p>Current Time: <span id="catTime"></span></p>
+        <p class="cat-warn">** Warning: Your location is being tracked! **</p>
+        <p class="cat-warn">** Beware: I know everything about you... **</p>
+        <button class="cat-next" id="catNext" type="button">😱 我没事，继续进入本站</button>
+      </div>
+    </div>
+    <div class="cat-flash" id="catFlash"></div>
+    <img class="cat-face" id="catFace" src="img/skull.webp" alt="">
   </div>
 </div>
 
@@ -1431,16 +1558,70 @@
     show(gateCap);
   });
 
-  /* 广告页：同城的小妹妹（无法拒绝，只能确认）→ 直接进入癫痫警告 */
-  function openWarnFromAd() {
+  /* 广告页：同城的小妹妹（无法拒绝，只能确认）→ 新增 ScayCute 萌猫/惊吓关 → 再进入癫痫警告 */
+  var gateCat = $id('gateCat');
+  var catTimer = null, catTimeTimer = null, catScared = false;
+  function openCatFromAd() {
     hide(gateAd);
+    gateCat.classList.remove('cat-scared');
+    catScared = false;
+    clearTimeout(catTimer); clearInterval(catTimeTimer);
+    $id('catNext').style.display = 'none';
+    $id('catFlash').style.display = 'none';
+    $id('catFace').style.display = 'none';
+    var cv = $id('catVideo'); try { cv.pause(); cv.currentTime = 0; } catch (e) {}
+    var au = $id('catAudio'); try { au.pause(); au.currentTime = 0; } catch (e) {}
+    show(gateCat);
+    try { gateCat.scrollTop = 0; } catch (e) {}
+  }
+  function openWarnFromAd() {
+    hide(gateCat);
+    hide(gateAd);
+    clearTimeout(catTimer); clearInterval(catTimeTimer);
+    var cv = $id('catVideo'); try { cv.pause(); } catch (e) {}
+    var au = $id('catAudio'); try { au.pause(); } catch (e) {}
     $id('warnChk').checked = false;
     syncWarn();
     show(gateWarn);
     try { $id('gateWarn').scrollTop = 0; } catch (e) {}
   }
-  $id('adYes').addEventListener('click', openWarnFromAd);
-  $id('adOk').addEventListener('click', openWarnFromAd);
+  $id('adYes').addEventListener('click', openCatFromAd);
+  $id('adOk').addEventListener('click', openCatFromAd);
+
+  /* ScayCute 关卡：点 Click Here 后原地进入惊吓页（设备信息 + 视频 + 音效 + 红闪） */
+  function setCatInfo(id, val) { var el = $id(id); if (el) el.textContent = val; }
+  function triggerCatScare() {
+    if (catScared) return;
+    catScared = true;
+    gateCat.classList.add('cat-scared');
+    var ua = navigator.userAgent || '';
+    setCatInfo('catDevice', /Mobi|Android/i.test(ua) ? 'Mobile' : (/Tablet|iPad/i.test(ua) ? 'Tablet' : 'Desktop'));
+    setCatInfo('catBrowser', ua);
+    setCatInfo('catOs', navigator.platform || 'Unknown');
+    setCatInfo('catLang', navigator.language || 'Unknown');
+    setCatInfo('catScreen', window.screen.width + ' x ' + window.screen.height);
+    setCatInfo('catCpu', navigator.hardwareConcurrency || 'Unknown');
+    setCatInfo('catRef', document.referrer || 'None');
+    setCatInfo('catCookies', navigator.cookieEnabled ? 'Yes' : 'No');
+    function tickTime() { setCatInfo('catTime', new Date().toLocaleTimeString('en-US', { hour12: false })); }
+    tickTime(); catTimeTimer = setInterval(tickTime, 1000);
+    var cv = $id('catVideo'), au = $id('catAudio');
+    try { cv.play().catch(function () {}); } catch (e) {}
+    try { au.volume = 1; au.play().catch(function () {}); } catch (e) {}
+    // 红闪 + 骷髅脸跳吓（约 1.4 秒后淡出）
+    var flash = $id('catFlash'), face = $id('catFace');
+    flash.style.display = 'block'; face.style.display = 'block';
+    catTimer = setTimeout(function () {
+      flash.style.opacity = '0'; face.style.opacity = '0';
+      setTimeout(function () {
+        flash.style.display = 'none'; face.style.display = 'none';
+        flash.style.opacity = '1'; face.style.opacity = '1';
+        $id('catNext').style.display = 'block';
+      }, 500);
+    }, 1400);
+  }
+  $id('catClick').addEventListener('click', triggerCatScare);
+  $id('catNext').addEventListener('click', openWarnFromAd);
 
   /* ==========================================================
      2. 年龄验证 → 光敏性癫痫警告 → 进入站点
@@ -1503,14 +1684,14 @@
         : '<b>限制原因：</b>未满 18 周岁';
     }
     detail.style.display = 'block';
-    hide(gate404); hide(gateCap); hide(gateAd); hide(gateAge); hide(gateWarn);
+    hide(gate404); hide(gateCap); hide(gateAd); hide(gateCat); hide(gateAge); hide(gateWarn);
     show(gateBlock);
   }
 
   function enterSite() {
     if (entered) return;
     entered = true;
-    hide(gate404); hide(gateCap); hide(gateAd); hide(gateAge); hide(gateWarn); hide(gateBlock);
+    hide(gate404); hide(gateCap); hide(gateAd); hide(gateCat); hide(gateAge); hide(gateWarn); hide(gateBlock);
     htmlEl.classList.remove('gated');
     $id('site').hidden = false;
     window.scrollTo(0, 0);
