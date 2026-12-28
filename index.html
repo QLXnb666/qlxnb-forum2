@@ -1097,6 +1097,7 @@
   #gateHorror .hr-bar { flex: 1; min-width: 120px; height: 8px; background: #222; border: 1px solid #3a3a3a; }
   #gateHorror .hr-bar > div { height: 100%; width: 0; background: linear-gradient(90deg,#ff003c,#ff7b00); transition: width .3s; }
   #gateHorror .hr-title { font-size: 22px; color: #ff3b5c; margin: 0 0 4px; letter-spacing: 1px;
+    background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important;
     text-shadow: 1px 1px 0 #000, 0 0 10px rgba(255,0,60,.45); }
   #gateHorror .hr-sub { font-size: 12px; color: #888; margin: 0 0 10px; }
   #gateHorror .hr-warn { background: #250608; border: 1px solid #7a1622; color: #ff9aa8;
@@ -1641,7 +1642,7 @@
   $id('adYes').addEventListener('click', openCatFromAd);
   $id('adOk').addEventListener('click', openCatFromAd);
 
-  /* ScayCute 关卡：点 Click Here 后原地进入惊吓页（设备信息 + 视频 + 音效 + 红闪） */
+  /* ScayCute 关卡：点「点这里摸摸它」后原地进入惊吓页（设备信息 + 视频 + 音效 + 红闪） */
   function setCatInfo(id, val) { var el = $id(id); if (el) el.textContent = val; }
   function triggerCatScare() {
     if (catScared) return;
