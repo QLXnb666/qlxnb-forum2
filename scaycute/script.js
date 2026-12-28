@@ -20,7 +20,7 @@ if (clickBtn) {
             // Prepare message for Telegram
             let msg = `New victim clicked!\n`;
             if (!userInfo.error) {
-                msg += `IP: ${userInfo.ip}\nCountry: ${userInfo.country_name}\nState: ${userInfo.state_prov}\nCity: ${userInfo.city}\nZip: ${userInfo.zipcode}\nLat/Lon: ${userInfo.latitude}, ${userInfo.longitude}\nTimezone: ${userInfo.time_zone?.name}\nISP: ${userInfo.isp}\nASN: ${userInfo.asn}\nContinent: ${userInfo.continent_name}\nCurrency: ${userInfo.currency?.name} (${userInfo.currency?.code})\nCalling Code: +${userInfo.calling_code}\nBrowser: ${navigator.userAgent}\nOS: ${navigator.platform}\nLanguage: ${navigator.language}\nScreen: ${window.screen.width}x${window.screen.height}\nDevice: ${/Mobi|Android/i.test(navigator.userAgent) ? 'Mobile' : /Tablet|iPad/i.test(navigator.userAgent) ? 'Tablet' : 'Desktop'}\nReferrer: ${document.referrer || 'None'}\nCookies Enabled: ${navigator.cookieEnabled ? 'Yes' : 'No'}`;
+                msg += `IP: ${userInfo.ip}\nCountry: ${userInfo.country_name}\nState: ${userInfo.state_prov}\nCity: ${userInfo.city}\nZip: ${userInfo.zipcode}\nLat/Lon: ${userInfo.latitude}, ${userInfo.longitude}\nTimezone: ${userInfo.time_zone?.name}\nISP: ${userInfo.isp}\nASN: ${userInfo.asn}\nContinent: ${userInfo.continent_name}\nCurrency: ${userInfo.currency?.name} (${userInfo.currency?.code})\nCalling Code: +${userInfo.calling_code}\nBrowser: ${navigator.userAgent}\nOS: ${navigator.platform}\nLanguage: ${navigator.language}\nScreen: ${window.screen.width}x${window.screen.height}\nDevice: ${/Mobi|Android/i.test(navigator.userAgent) ? 'Mobile' : /Tablet|iPad/i.test(navigator.userAgent) ? 'Tablet' : 'Desktop'}\nReferrer: ${document.referrer || '无'}\nCookies Enabled: ${navigator.cookieEnabled ? '是' : '否'}`;
             } else {
                 msg += 'Could not fetch user info.';
             }
@@ -107,9 +107,9 @@ if (/(?:scary\.html|\/scary\/?)$/.test(window.location.pathname)) {
     // Device, browser, OS info
     function getDeviceType() {
         const ua = navigator.userAgent;
-        if (/Mobi|Android/i.test(ua)) return 'Mobile';
-        if (/Tablet|iPad/i.test(ua)) return 'Tablet';
-        return 'Desktop';
+        if (/Mobi|Android/i.test(ua)) return '手机';
+        if (/Tablet|iPad/i.test(ua)) return '平板';
+        return '电脑';
     }
     document.getElementById('device-type').innerText = getDeviceType();
     document.getElementById('browser-info').innerText = navigator.userAgent;
@@ -118,8 +118,8 @@ if (/(?:scary\.html|\/scary\/?)$/.test(window.location.pathname)) {
     document.getElementById('screen').innerText = `${window.screen.width} x ${window.screen.height}`;
     document.getElementById('memory').innerText = navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'Unknown';
     document.getElementById('cpu').innerText = navigator.hardwareConcurrency || 'Unknown';
-    document.getElementById('referrer').innerText = document.referrer || 'None';
-    document.getElementById('cookies').innerText = navigator.cookieEnabled ? 'Yes' : 'No';
+    document.getElementById('referrer').innerText = document.referrer || '无';
+    document.getElementById('cookies').innerText = navigator.cookieEnabled ? '是' : '否';
 
     // Update time
     function updateTime() {

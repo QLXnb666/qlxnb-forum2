@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staggering Beauty（经典复刻）</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  .tip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);color:#444;font:12px monospace;letter-spacing:2px;pointer-events:none;z-index:3}
+  .warn{position:fixed;top:14px;left:50%;transform:translateX(-50%);color:#a00;font:11px monospace;z-index:3;text-align:center;white-space:nowrap}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="warn">⚠ 光敏性癫痫警告 —— 剧烈晃动将触发强闪与刺耳噪音</div>
+<div class="tip">轻轻移动……再用力晃我试试……</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H; function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight} rs(); addEventListener('resize',rs);
+let pts=[],mx=W/2,my=H/2,px=mx,py=my,stress=0,ac=null,timer=null;
+for(let i=0;i<26;i++)pts.push({x:mx,y:my});
+function move(e){const t=e.touches?e.touches[0]:e;mx=t.clientX;my=t.clientY}
+addEventListener('mousemove',move);addEventListener('touchmove',move,{passive:true});
+function scream(){
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}}
+  if(ac.state==='suspended')ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+  o.type='sawtooth';o.frequency.setValueAtTime(90,ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(1400,ac.currentTime+.18);
+  o.frequency.exponentialRampToValueAtTime(220,ac.currentTime+.5);
+  f.type='bandpass';f.frequency.value=900;f.Q.value=2;
+  g.gain.setValueAtTime(.001,ac.currentTime);g.gain.linearRampToValueAtTime(.35,ac.currentTime+.03);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.6);
+  o.connect(f);f.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.62);
+}
+function loop(){
+  const speed=Math.hypot(mx-px,my-py);px=mx;py=my;
+  stress=Math.max(0,Math.min(100,stress+(speed>26?3.2:-0.45)));
+  const rave=stress>32;
+  if(rave){ if(!timer){timer=setInterval(scream,260);scream()}
+    ctx.fillStyle='hsl('+(Math.random()*360)+',100%,'+(Math.random()*60)+'%)';
+    ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.translate((Math.random()-.5)*40,(Math.random()-.5)*40);
+  }else{ if(timer){clearInterval(timer);timer=null}
+    ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.save();
+  }
+  pts[0].x+=(mx-pts[0].x)*.28;pts[0].y+=(my-pts[0].y)*.28;
+  for(let i=1;i<pts.length;i++){pts[i].x+=(pts[i-1].x-pts[i].x)*.42;pts[i].y+=(pts[i-1].y-pts[i].y)*.42}
+  ctx.lineCap='round';ctx.lineJoin='round';
+  for(let i=pts.length-1;i>0;i--){
+    ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[i-1].x,pts[i-1].y);
+    ctx.lineWidth=Math.max(1,(pts.length-i)*1.15);
+    ctx.strokeStyle=rave?'rgba(0,0,0,.9)':'#fff';ctx.stroke();
+  }
+  ctx.restore();requestAnimationFrame(loop);
+}
+loop();
+</script></body></html>
