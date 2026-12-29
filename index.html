@@ -1038,10 +1038,6 @@
   #gateCat .cat-scary { display: none; position: absolute; inset: 0; overflow-y: auto; }
   #gateCat.cat-scared .cat-cute { opacity: 0; pointer-events: none; }
   #gateCat.cat-scared .cat-scary { display: flex; align-items: center; justify-content: center; }
-  #gateCat .cat-video {
-    position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover;
-    filter: brightness(.5) contrast(1.2) saturate(1.2); pointer-events: none; z-index: 0;
-  }
   #gateCat .cat-info {
     position: relative; z-index: 2; padding: 1.1rem .8rem; text-align: center;
     max-width: 360px; width: 94vw; margin: 0 auto;
@@ -1078,8 +1074,12 @@
   }
   #gateCat .cat-face {
     display: none; position: fixed; top: 50%; left: 50%; z-index: 9901;
-    transform: translate(-50%, -50%) scale(1.15); width: 60vw; max-width: 420px;
-    pointer-events: none; transition: opacity .5s;
+    transform: translate(-50%, -50%) scale(1.15); width: 68vw; max-width: 480px;
+    pointer-events: none; transition: opacity .5s; animation: catFaceShake .16s infinite alternate;
+  }
+  @keyframes catFaceShake {
+    from { transform: translate(-50%, -50%) scale(1.15) rotate(-3deg); }
+    to { transform: translate(-50%, -50%) scale(1.2) rotate(3deg); }
   }
   @media (max-width: 640px) {
     #gateCat .cat-btn { font-size: 1.5rem; padding: .8rem 1.8rem; }
@@ -1087,7 +1087,7 @@
   }
 
 
-  /* ================= 成人诱饵二：仿真 91（91hub，自托管） ================= */
+  /* ================= 成人诱饵二：成人站（成人hub，自托管） ================= */
   #gateNggyu { background: #090909; padding: 0; z-index: 9170; overflow: hidden; }
   #gateNggyu .ng-frame { position: absolute; inset: 0; width: 100%; height: 100%;
     border: 0; display: block; background: #090909; }
@@ -1196,10 +1196,10 @@
 
 
 <!-- ============================================================
-     成人诱饵二：仿真 91（91hub Rickroll，自托管）
+     成人诱饵二：成人站（成人hub Rickroll，自托管）
      ============================================================ -->
-<div class="gate" id="gateNggyu" role="dialog" aria-modal="true" aria-label="91hub">
-  <iframe class="ng-frame" id="ngFrame" title="91hub" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<div class="gate" id="gateNggyu" role="dialog" aria-modal="true" aria-label="成人hub">
+  <iframe class="ng-frame" id="ngFrame" title="成人hub" allow="autoplay; fullscreen" allowfullscreen></iframe>
   <button class="ng-next" id="ngNext" type="button">😱 我没事，继续进入本站</button>
 </div>
 
@@ -1217,12 +1217,6 @@
       </div>
     </div>
     <div class="cat-scary" id="catScary">
-      <video class="cat-video" id="catVideo" autoplay muted playsinline>
-        <source src="scaycute/scary-video.mp4" type="video/mp4">
-      </video>
-      <audio id="catAudio" preload="auto">
-        <source src="scaycute/scary-audio.mp3" type="audio/mpeg">
-      </audio>
       <div class="cat-info">
         <h1 class="cat-h1">它 已 经 知 道 你 是 谁 了 ！</h1>
         <p>IP 地址：<span id="catIp">未开通（需要接口密钥）</span></p>
@@ -1579,7 +1573,7 @@
     show(gateCap);
   });
 
-  /* 成人诱饵：同城的小妹妹 → 仿真 91（91hub）→ ScayCute 萌猫/惊吓 → 本地闯关 → 癫痫警告 */
+  /* 成人诱饵：同城的小妹妹 → 成人站（成人hub）→ ScayCute 萌猫/惊吓 → 光敏警告 */
   var gateNggyu = $id('gateNggyu');
   var gateCat = $id('gateCat');
   var catTimer = null, catTimeTimer = null, catFallback = null, catScared = false;
@@ -1599,8 +1593,6 @@
     $id('catNext').style.display = 'none';
     $id('catFlash').style.display = 'none';
     $id('catFace').style.display = 'none';
-    var cv = $id('catVideo'); try { cv.pause(); cv.currentTime = 0; } catch (e) {}
-    var au = $id('catAudio'); try { au.pause(); au.currentTime = 0; } catch (e) {}
     show(gateCat);
     try { gateCat.scrollTop = 0; } catch (e) {}
   }
@@ -1610,8 +1602,6 @@
     hide(gateAd);
     clearTimeout(catTimer); clearInterval(catTimeTimer); clearTimeout(catFallback);
     try { $id('ngFrame').src = 'about:blank'; } catch (e) {}
-    var cv = $id('catVideo'); try { cv.pause(); } catch (e) {}
-    var au = $id('catAudio'); try { au.pause(); } catch (e) {}
     $id('warnChk').checked = false;
     syncWarn();
     show(gateWarn);
@@ -1621,7 +1611,7 @@
   $id('adOk').addEventListener('click', openNggyuFromAd);
   $id('ngNext').addEventListener('click', openCatFromNggyu);
 
-  /* ScayCute 关卡：点「点这里摸摸它」后原地进入惊吓页（设备信息 + 视频 + 音效 + 红闪） */
+  /* ScayCute 关卡：点「点这里摸摸它」后只出跳吓图 + 设备信息，2.6 秒后自动进下一关 */
   function setCatInfo(id, val) { var el = $id(id); if (el) el.textContent = val; }
   function triggerCatScare() {
     if (catScared) return;
@@ -1638,33 +1628,22 @@
     setCatInfo('catCookies', navigator.cookieEnabled ? '是' : '否');
     function tickTime() { setCatInfo('catTime', new Date().toLocaleTimeString('en-US', { hour12: false })); }
     tickTime(); catTimeTimer = setInterval(tickTime, 1000);
-    var cv = $id('catVideo'), au = $id('catAudio');
-    // 视频播完自动关闭惊吓并进入下一关；若浏览器无法播放，12 秒后兜底自动进入
-    cv.onended = finishCatScare;
-    cv.onerror = finishCatScare;
-    catFallback = setTimeout(finishCatScare, 12000);
-    try { cv.play().catch(function () {}); } catch (e) {}
-    try { au.volume = 1; au.play().catch(function () {}); } catch (e) {}
-    // 红闪 + 骷髅脸跳吓（约 1.4 秒后淡出）
+    // 红闪 + 骷髅脸跳吓，仅图片，不放视频；2.6 秒后自动进入下一关
     var flash = $id('catFlash'), face = $id('catFace');
     flash.style.display = 'block'; face.style.display = 'block';
     catTimer = setTimeout(function () {
-      flash.style.opacity = '0'; face.style.opacity = '0';
+      flash.style.opacity = '0';
       setTimeout(function () {
-        flash.style.display = 'none'; face.style.display = 'none';
-        flash.style.opacity = '1'; face.style.opacity = '1';
+        flash.style.display = 'none'; flash.style.opacity = '1';
         $id('catNext').style.display = 'block';
       }, 500);
-    }, 1400);
+    }, 1200);
+    catFallback = setTimeout(finishCatScare, 2600);
   }
   function finishCatScare() {
     if (!catScared) return;
     catScared = false;
     clearTimeout(catTimer); clearInterval(catTimeTimer); clearTimeout(catFallback);
-    var cv = $id('catVideo'), au = $id('catAudio');
-    cv.onended = null; cv.onerror = null;
-    try { cv.pause(); cv.currentTime = 0; } catch (e) {}
-    try { au.pause(); au.currentTime = 0; } catch (e) {}
     $id('catFlash').style.display = 'none';
     $id('catFace').style.display = 'none';
     $id('catNext').style.display = 'none';

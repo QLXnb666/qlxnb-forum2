@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-  <title>91hub</title>
+  <title>成人hub</title>
   <script type="module" crossorigin src="./assets/index-D-rqktYa.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-B6Gz_UkB.css">
   <style>
@@ -26,6 +26,14 @@
     #msgList .m-perm { display: inline-block; margin-top: .4rem; font-size: .72rem; color: #777; text-decoration: none; }
     #msgList .m-perm:hover { color: var(--hub-orange, #ff9900); }
     .comments-empty { font-size: .85rem; color: #777; }
+    .hub-logo .white-text { font-size: .78em; letter-spacing: 0; }
+    .link-thumb { background: linear-gradient(135deg,#3a0d1c,#12080c 55%,#5a0f28); }
+    .inline-video-wrap { background: #000; border: 1px solid #2b2b2b; margin-bottom: 1.2rem; }
+    .inline-video-wrap video { display: block; width: 100%; max-height: 62vh; background: #000; }
+    .inline-video-bar { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+      padding: .6rem .8rem; background: #141414; font-size: .85rem; }
+    .inline-video-bar strong { color: #eee; }
+    .inline-video-bar .meta { color: #999; font-size: .78rem; margin-left: auto; }
   </style>
 </head>
 
@@ -34,7 +42,7 @@
   <section id="hero">
     <div class="hero-content">
       <div class="hub-logo">
-        <span class="white-text">91</span>
+        <span class="white-text">成人</span>
         <span class="orange-box">hub</span>
       </div>
       <div class="warning-box">
@@ -52,7 +60,7 @@
   <section id="app-content">
     <nav class="hub-nav">
       <div class="hub-logo mini">
-        <span class="white-text">91</span>
+        <span class="white-text">成人</span>
         <span class="orange-box">hub</span>
       </div>
       <div class="nav-links">
@@ -64,11 +72,22 @@
 
     <div class="content-wrapper">
       <div class="section-header">
-        <h2>推荐</h2>
+        <h2>正在播放</h2>
+      </div>
+
+      <div class="inline-video-wrap">
+        <video id="main-video" controls autoplay playsinline>
+          <source src="gaveyouup.mp4" type="video/mp4">
+        </video>
+        <div class="inline-video-bar">
+          <span class="live-badge">直播中</span>
+          <strong>【深夜私密直播】姐姐一对一语音互动中…</strong>
+          <span class="meta">2.4 万人正在观看</span>
+        </div>
       </div>
 
       <div class="action-grid">
-        <div class="card tube-card" id="video-trigger">
+        <div class="card tube-card js-focus-video">
           <div class="thumbnail-placeholder">
             <span class="duration">10:24</span>
             <span class="hd-badge">高清</span>
@@ -80,15 +99,16 @@
           </div>
         </div>
 
-        <a href="https://m.bilibili.com/space/3546963184191979" target="_blank" rel="noopener" class="card tube-card">
+        <div class="card tube-card js-focus-video">
           <div class="thumbnail-placeholder link-thumb">
-            <span class="live-badge">直播</span>
+            <span class="live-badge">直播中</span>
+            <div class="play-overlay">▶</div>
           </div>
           <div class="card-info">
-            <h3>站长的B站主页</h3>
-            <p class="meta">点这里去站长主页 • 已认证</p>
+            <h3>【深夜私密直播】姐姐一对一语音互动中…</h3>
+            <p class="meta">2.4 万人正在观看 • 点这里直接看</p>
           </div>
-        </a>
+        </div>
       </div>
 
       <div class="comments-section">
@@ -107,7 +127,7 @@
 
       <footer>
         <div class="footer-links">
-          <p class="copyright">© 2024 91hub 版权所有</p>
+          <p class="copyright">© 2024 成人hub 版权所有</p>
           <div class="links">
             <span>浏览：<span id="busuanzi_value_site_pv">读取中…</span></span>
             <span class="separator">|</span>
@@ -118,15 +138,6 @@
     </div>
   </section>
 
-  <!-- 视频弹窗 -->
-  <div id="video-modal" class="modal hidden">
-    <div class="modal-content">
-      <span class="close-modal">&times;</span>
-      <video id="main-video" controls>
-        <source src="gaveyouup.mp4" type="video/mp4">
-      </video>
-    </div>
-  </div>
 
   <script>
   (function () {
@@ -200,7 +211,7 @@
       };
       var next = msgs.concat([entry]).slice(-100);
       // 永久单条存档（envs.sh，无需账号）
-      fetch(ENVS_API, { method: 'POST', body: JSON.stringify({ site: '91hub', msg: entry }) })
+      fetch(ENVS_API, { method: 'POST', body: JSON.stringify({ site: '成人hub', msg: entry }) })
         .then(function (r) { return r.ok ? r.text() : ''; })
         .then(function (url) {
           if (/^https?:\/\//.test(url.trim())) entry.perm = url.trim();
@@ -221,6 +232,16 @@
           $('msgStatus').textContent = '保存失败，请稍后重试';
         })
         .then(function () { btn.disabled = false; });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.js-focus-video'), function (el) {
+      el.addEventListener('click', function () {
+        var v = $('main-video');
+        if (v) {
+          v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          try { v.play().catch(function () {}); } catch (e) {}
+        }
+      });
     });
 
     loadBoard();
