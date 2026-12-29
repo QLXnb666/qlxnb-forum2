@@ -1087,7 +1087,7 @@
   }
 
 
-  /* ================= 成人诱饵二：仿真 91（多米诺的色图站，自托管） ================= */
+  /* ================= 成人诱饵二：仿真 91（91hub，自托管） ================= */
   #gateNggyu { background: #090909; padding: 0; z-index: 9170; overflow: hidden; }
   #gateNggyu .ng-frame { position: absolute; inset: 0; width: 100%; height: 100%;
     border: 0; display: block; background: #090909; }
@@ -1096,10 +1096,6 @@
     background: #e50914; border: 1px solid #ff7b7b; border-radius: 999px; cursor: pointer;
     font-family: inherit; box-shadow: 0 6px 24px rgba(0,0,0,.85); white-space: nowrap; }
   #gateNggyu .ng-next:hover { filter: brightness(1.14); }
-  #gateNggyu .ng-tip { position: fixed; left: 14px; bottom: 24px; z-index: 30;
-    color: #bbb; font-size: 12px; text-shadow: 0 1px 3px #000; }
-  @media (max-width: 640px) { #gateNggyu .ng-tip { display: none; } }
-
   /* ================= 恐怖闯关串（本地自托管，全中文） ================= */
   #gateHorror { background: #0b0b0e; padding: 0; z-index: 9150; color: #e8e8e8;
     font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Arial, sans-serif; }
@@ -1242,11 +1238,10 @@
 
 
 <!-- ============================================================
-     成人诱饵二：仿真 91（多米诺的色图站 Rickroll，自托管）
+     成人诱饵二：仿真 91（91hub Rickroll，自托管）
      ============================================================ -->
-<div class="gate" id="gateNggyu" role="dialog" aria-modal="true" aria-label="多米诺的色图站">
-  <iframe class="ng-frame" id="ngFrame" title="多米诺的色图站" allow="autoplay; fullscreen" allowfullscreen></iframe>
-  <span class="ng-tip">先看完里面的「珍藏视频」再走哦～</span>
+<div class="gate" id="gateNggyu" role="dialog" aria-modal="true" aria-label="91hub">
+  <iframe class="ng-frame" id="ngFrame" title="91hub" allow="autoplay; fullscreen" allowfullscreen></iframe>
   <button class="ng-next" id="ngNext" type="button">😱 我没事，继续进入本站</button>
 </div>
 
@@ -1264,7 +1259,7 @@
       </div>
     </div>
     <div class="cat-scary" id="catScary">
-      <video class="cat-video" id="catVideo" autoplay loop muted playsinline>
+      <video class="cat-video" id="catVideo" autoplay muted playsinline>
         <source src="scaycute/scary-video.mp4" type="video/mp4">
       </video>
       <audio id="catAudio" preload="auto">
@@ -1633,10 +1628,10 @@
     show(gateCap);
   });
 
-  /* 成人诱饵：同城的小妹妹 → 仿真 91（多米诺的色图站）→ ScayCute 萌猫/惊吓 → 本地闯关 → 癫痫警告 */
+  /* 成人诱饵：同城的小妹妹 → 仿真 91（91hub）→ ScayCute 萌猫/惊吓 → 本地闯关 → 癫痫警告 */
   var gateNggyu = $id('gateNggyu');
   var gateCat = $id('gateCat');
-  var catTimer = null, catTimeTimer = null, catScared = false;
+  var catTimer = null, catTimeTimer = null, catFallback = null, catScared = false;
   function openNggyuFromAd() {
     hide(gateAd);
     var f = $id('ngFrame');
@@ -1649,7 +1644,7 @@
     try { $id('ngFrame').src = 'about:blank'; } catch (e) {}
     gateCat.classList.remove('cat-scared');
     catScared = false;
-    clearTimeout(catTimer); clearInterval(catTimeTimer);
+    clearTimeout(catTimer); clearInterval(catTimeTimer); clearTimeout(catFallback);
     $id('catNext').style.display = 'none';
     $id('catFlash').style.display = 'none';
     $id('catFace').style.display = 'none';
@@ -1663,7 +1658,7 @@
     hide(gateCat);
     hide(gateHorror);
     hide(gateAd);
-    clearTimeout(catTimer); clearInterval(catTimeTimer);
+    clearTimeout(catTimer); clearInterval(catTimeTimer); clearTimeout(catFallback);
     try { $id('ngFrame').src = 'about:blank'; } catch (e) {}
     var cv = $id('catVideo'); try { cv.pause(); } catch (e) {}
     var au = $id('catAudio'); try { au.pause(); } catch (e) {}
@@ -1694,6 +1689,10 @@
     function tickTime() { setCatInfo('catTime', new Date().toLocaleTimeString('en-US', { hour12: false })); }
     tickTime(); catTimeTimer = setInterval(tickTime, 1000);
     var cv = $id('catVideo'), au = $id('catAudio');
+    // 视频播完自动关闭惊吓并进入下一关；若浏览器无法播放，12 秒后兜底自动进入
+    cv.onended = finishCatScare;
+    cv.onerror = finishCatScare;
+    catFallback = setTimeout(finishCatScare, 12000);
     try { cv.play().catch(function () {}); } catch (e) {}
     try { au.volume = 1; au.play().catch(function () {}); } catch (e) {}
     // 红闪 + 骷髅脸跳吓（约 1.4 秒后淡出）
@@ -1707,6 +1706,20 @@
         $id('catNext').style.display = 'block';
       }, 500);
     }, 1400);
+  }
+  function finishCatScare() {
+    if (!catScared) return;
+    catScared = false;
+    clearTimeout(catTimer); clearInterval(catTimeTimer); clearTimeout(catFallback);
+    var cv = $id('catVideo'), au = $id('catAudio');
+    cv.onended = null; cv.onerror = null;
+    try { cv.pause(); cv.currentTime = 0; } catch (e) {}
+    try { au.pause(); au.currentTime = 0; } catch (e) {}
+    $id('catFlash').style.display = 'none';
+    $id('catFace').style.display = 'none';
+    $id('catNext').style.display = 'none';
+    gateCat.classList.remove('cat-scared');
+    startHorrorChain();
   }
   $id('catClick').addEventListener('click', triggerCatScare);
 
@@ -1799,7 +1812,7 @@
     show(gateHorror);
     renderHorror(0);
   }
-  $id('catNext').addEventListener('click', startHorrorChain);
+  $id('catNext').addEventListener('click', finishCatScare);
 
 
   /* ==========================================================

@@ -4,9 +4,29 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-  <title>多米诺的色图站</title>
+  <title>91hub</title>
   <script type="module" crossorigin src="./assets/index-D-rqktYa.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-B6Gz_UkB.css">
+  <style>
+    .msg-form { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1.5rem; }
+    .msg-form input, .msg-form textarea { width: 100%; box-sizing: border-box;
+      background: #1a1a1a; border: 1px solid #333; color: #eee;
+      padding: .75rem .9rem; font: inherit; font-size: .9rem; outline: none; }
+    .msg-form input:focus, .msg-form textarea:focus { border-color: var(--hub-orange, #ff9900); }
+    .msg-form textarea { min-height: 76px; resize: vertical; }
+    .msg-form button { align-self: flex-start; padding: .65rem 1.6rem; font: inherit; font-weight: 700;
+      font-size: .9rem; color: #111; background: var(--hub-orange, #ff9900); border: 0; cursor: pointer; }
+    .msg-form button:disabled { opacity: .55; cursor: not-allowed; }
+    .msg-status { font-size: .8rem; color: #888; word-break: break-all; }
+    #msgList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .8rem; }
+    #msgList li { background: #171717; border: 1px solid #2a2a2a; padding: .8rem 1rem; }
+    #msgList .m-head { display: flex; justify-content: space-between; gap: 10px; font-size: .78rem; color: #888; margin-bottom: .4rem; }
+    #msgList .m-name { color: var(--hub-orange, #ff9900); font-weight: 700; }
+    #msgList .m-text { font-size: .9rem; color: #ddd; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+    #msgList .m-perm { display: inline-block; margin-top: .4rem; font-size: .72rem; color: #777; text-decoration: none; }
+    #msgList .m-perm:hover { color: var(--hub-orange, #ff9900); }
+    .comments-empty { font-size: .85rem; color: #777; }
+  </style>
 </head>
 
 <body>
@@ -14,8 +34,8 @@
   <section id="hero">
     <div class="hero-content">
       <div class="hub-logo">
-        <span class="white-text">多米诺的</span>
-        <span class="orange-box">色图站</span>
+        <span class="white-text">91</span>
+        <span class="orange-box">hub</span>
       </div>
       <div class="warning-box">
         <h3>警告：仅限成年人浏览</h3>
@@ -32,8 +52,8 @@
   <section id="app-content">
     <nav class="hub-nav">
       <div class="hub-logo mini">
-        <span class="white-text">多米诺的</span>
-        <span class="orange-box">色图站</span>
+        <span class="white-text">91</span>
+        <span class="orange-box">hub</span>
       </div>
       <div class="nav-links">
         <span>精品</span>
@@ -60,13 +80,13 @@
           </div>
         </div>
 
-        <a href="https://b.dominoh.com" target="_blank" rel="noopener" class="card tube-card">
+        <a href="https://m.bilibili.com/space/3546963184191979" target="_blank" rel="noopener" class="card tube-card">
           <div class="thumbnail-placeholder link-thumb">
             <span class="live-badge">直播</span>
           </div>
           <div class="card-info">
             <h3>站长的B站主页</h3>
-            <p class="meta">多米诺官方 • 已认证</p>
+            <p class="meta">点这里去站长主页 • 已认证</p>
           </div>
         </a>
       </div>
@@ -74,17 +94,24 @@
       <div class="comments-section">
         <div class="comment-header">
           <h2>来都来了，留个言再走</h2>
+          <h2 id="msgCount">0 条留言</h2>
         </div>
-        <div id="tcomment"></div>
+        <form class="msg-form" id="msgForm">
+          <input id="msgName" type="text" maxlength="20" placeholder="昵称（可留空，默认匿名）" autocomplete="off">
+          <textarea id="msgText" maxlength="300" placeholder="说点什么吧，不用登录，留言会永久保存……"></textarea>
+          <button id="msgSubmit" type="submit">发表留言</button>
+          <div class="msg-status" id="msgStatus">留言公开可见，无需账号</div>
+        </form>
+        <ul id="msgList"></ul>
       </div>
 
       <footer>
         <div class="footer-links">
-          <p class="copyright">© 2024 多米诺的色图站 版权所有</p>
+          <p class="copyright">© 2024 91hub 版权所有</p>
           <div class="links">
-            <span>浏览：<span id="busuanzi_value_site_pv">114514</span></span>
+            <span>浏览：<span id="busuanzi_value_site_pv">读取中…</span></span>
             <span class="separator">|</span>
-            <span>原作：多米诺</span>
+            <span>无需账号 · 匿名留言</span>
           </div>
         </div>
       </footer>
@@ -101,6 +128,105 @@
     </div>
   </div>
 
+  <script>
+  (function () {
+    'use strict';
+    var BOARD_URL = 'https://filebin.net/91hub_board_20261229/messages.json';
+    var VIEWS_URL = 'https://filebin.net/91hub_views_20261229/count.txt';
+    var ENVS_API = 'https://envs.sh/';
+    var msgs = [];
+
+    function $(id) { return document.getElementById(id); }
+
+    function renderMsgs() {
+      var list = $('msgList');
+      list.textContent = '';
+      $('msgCount').textContent = msgs.length + ' 条留言';
+      if (!msgs.length) {
+        var li = document.createElement('li');
+        li.className = 'comments-empty';
+        li.textContent = '还没有人留言，来当第一个吧～';
+        list.appendChild(li);
+        return;
+      }
+      msgs.slice().reverse().forEach(function (m) {
+        var li = document.createElement('li');
+        var head = document.createElement('div'); head.className = 'm-head';
+        var name = document.createElement('span'); name.className = 'm-name'; name.textContent = m.n || '匿名用户';
+        var time = document.createElement('span'); time.textContent = m.ts || '';
+        head.appendChild(name); head.appendChild(time);
+        var text = document.createElement('div'); text.className = 'm-text'; text.textContent = m.t || '';
+        li.appendChild(head); li.appendChild(text);
+        if (m.perm) {
+          var a = document.createElement('a');
+          a.className = 'm-perm'; a.href = m.perm; a.target = '_blank'; a.rel = 'noopener';
+          a.textContent = '永久存档 ↗';
+          li.appendChild(a);
+        }
+        list.appendChild(li);
+      });
+    }
+
+    function loadBoard() {
+      return fetch(BOARD_URL, { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('board'); return r.text(); })
+        .then(function (t) { var d = JSON.parse(t); msgs = Array.isArray(d) ? d : []; })
+        .catch(function () { msgs = []; })
+        .then(renderMsgs);
+    }
+
+    function bumpViews() {
+      return fetch(VIEWS_URL, { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.text() : '0'; })
+        .then(function (t) { t = String(t || '').trim(); return /^\d+$/.test(t) ? parseInt(t, 10) + 1 : 1; })
+        .catch(function () { return 1; })
+        .then(function (n) {
+          $('busuanzi_value_site_pv').textContent = String(n);
+          return fetch(VIEWS_URL, { method: 'POST', body: String(n) }).catch(function () {});
+        });
+    }
+
+    $('msgForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = $('msgText').value.trim();
+      if (!text) { $('msgStatus').textContent = '先写点内容再发表～'; return; }
+      var btn = $('msgSubmit');
+      btn.disabled = true;
+      $('msgStatus').textContent = '正在保存留言…';
+      var entry = {
+        n: $('msgName').value.trim() || '匿名用户',
+        t: text,
+        ts: new Date().toLocaleString('zh-CN', { hour12: false })
+      };
+      var next = msgs.concat([entry]).slice(-100);
+      // 永久单条存档（envs.sh，无需账号）
+      fetch(ENVS_API, { method: 'POST', body: JSON.stringify({ site: '91hub', msg: entry }) })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (url) {
+          if (/^https?:\/\//.test(url.trim())) entry.perm = url.trim();
+          // 聚合列表更新（filebin，匿名覆盖）
+          return fetch(BOARD_URL, {
+            method: 'POST', body: JSON.stringify(next)
+          });
+        })
+        .then(function () {
+          msgs = next;
+          renderMsgs();
+          $('msgText').value = '';
+          $('msgStatus').textContent = entry.perm
+            ? '留言已保存，永久存档：' + entry.perm
+            : '留言已保存（公开可见）';
+        })
+        .catch(function () {
+          $('msgStatus').textContent = '保存失败，请稍后重试';
+        })
+        .then(function () { btn.disabled = false; });
+    });
+
+    loadBoard();
+    bumpViews();
+  })();
+  </script>
 </body>
 
 </html>
