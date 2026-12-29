@@ -1096,48 +1096,6 @@
     background: #e50914; border: 1px solid #ff7b7b; border-radius: 999px; cursor: pointer;
     font-family: inherit; box-shadow: 0 6px 24px rgba(0,0,0,.85); white-space: nowrap; }
   #gateNggyu .ng-next:hover { filter: brightness(1.14); }
-  /* ================= 恐怖闯关串（本地自托管，全中文） ================= */
-  #gateHorror { background: #0b0b0e; padding: 0; z-index: 9150; color: #e8e8e8;
-    font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Arial, sans-serif; }
-  #gateHorror .hr-shell { width: 100%; max-width: 960px; margin: 0 auto; padding: 18px 16px 40px; box-sizing: border-box; }
-  #gateHorror .hr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 14px; }
-  #gateHorror .hr-prog { font-size: 13px; color: #ff3b5c; letter-spacing: 1px; font-weight: bold; }
-  #gateHorror .hr-bar { flex: 1; min-width: 120px; height: 8px; background: #222; border: 1px solid #3a3a3a; }
-  #gateHorror .hr-bar > div { height: 100%; width: 0; background: linear-gradient(90deg,#ff003c,#ff7b00); transition: width .3s; }
-  #gateHorror .hr-title { font-size: 22px; color: #ff3b5c; margin: 0 0 4px; letter-spacing: 1px;
-    background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important;
-    text-shadow: 1px 1px 0 #000, 0 0 10px rgba(255,0,60,.45); }
-  #gateHorror .hr-sub { font-size: 12px; color: #888; margin: 0 0 10px; }
-  #gateHorror .hr-warn { background: #250608; border: 1px solid #7a1622; color: #ff9aa8;
-    padding: 7px 10px; font-size: 12px; line-height: 1.6; margin-bottom: 10px; }
-  #gateHorror .hr-desc { font-size: 13px; line-height: 1.85; color: #ccc; margin: 0 0 12px; }
-  #gateHorror .hr-code-hint { color: #ffcc00; font-weight: bold; }
-  #gateHorror .hr-frame { width: 100%; height: min(62vh, 620px); min-height: 360px;
-    border: 1px solid #333; background: #000; display: block; box-sizing: border-box; }
-  #gateHorror .hr-task { border: 1px dashed #666; background: #141418; padding: 20px; text-align: center; }
-  #gateHorror .hr-task p { font-size: 13px; color: #bbb; line-height: 1.8; margin: 0 0 12px; }
-  #gateHorror .hr-task code { background: #222; color: #ffcc00; padding: 2px 6px; font-family: monospace; }
-  #gateHorror .hr-open { display: inline-block; padding: 11px 26px; font-size: 15px; font-weight: bold;
-    color: #fff; background: linear-gradient(90deg,#ff003c,#ff7b00); border: 0; border-radius: 6px;
-    text-decoration: none; cursor: pointer; }
-  #gateHorror .hr-open:hover { filter: brightness(1.15); }
-  #gateHorror .hr-check { border-top: 1px solid #333; margin-top: 14px; padding-top: 14px; }
-  #gateHorror .hr-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
-  #gateHorror .hr-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #ddd; }
-  #gateHorror .hr-row input[type=text] { background: #1a1a1f; border: 1px solid #555; color: #fff;
-    padding: 7px 10px; font-size: 13px; width: 150px; box-sizing: border-box; }
-  #gateHorror .hr-row input[type=checkbox] { width: 16px; height: 16px; accent-color: #ff003c; }
-  #gateHorror .hr-left { color: #ffcc00; font-weight: bold; }
-  #gateHorror .hr-pass { display: block; width: 100%; padding: 12px; font-size: 15px; font-weight: bold;
-    color: #fff; background: linear-gradient(90deg,#b30020,#ff003c); border: 2px solid #ff5c77;
-    cursor: pointer; font-family: inherit; }
-  #gateHorror .hr-pass:disabled { background: #2a2a2e; border-color: #444; color: #777; cursor: not-allowed; }
-  @media (max-width: 640px) {
-    #gateHorror .hr-title { font-size: 18px; }
-    #gateHorror .hr-frame { height: 56vh; min-height: 300px; }
-  }
-
 </style>
 </head>
 <body>
@@ -1287,13 +1245,6 @@
   </div>
 </div>
 
-
-<!-- ============================================================
-     恐怖闯关串：9 关，每关通过才能到下一关
-     ============================================================ -->
-<div class="gate" id="gateHorror" role="dialog" aria-modal="true" aria-label="恐怖闯关">
-  <div class="hr-shell" id="hrShell"></div>
-</div>
 
 <!-- ============================================================
      第二关：年龄验证
@@ -1656,7 +1607,6 @@
   function openWarnFromAd() {
     hide(gateNggyu);
     hide(gateCat);
-    hide(gateHorror);
     hide(gateAd);
     clearTimeout(catTimer); clearInterval(catTimeTimer); clearTimeout(catFallback);
     try { $id('ngFrame').src = 'about:blank'; } catch (e) {}
@@ -1719,99 +1669,9 @@
     $id('catFace').style.display = 'none';
     $id('catNext').style.display = 'none';
     gateCat.classList.remove('cat-scared');
-    startHorrorChain();
+    openWarnFromAd();
   }
   $id('catClick').addEventListener('click', triggerCatScare);
-
-  /* ================= 9 关恐怖闯关（全中文，逐关解锁） ================= */
-  var gateHorror = $id('gateHorror');
-  var HORROR_LEVELS = [
-    { t:'第 1 关 · 房子', sub:'The House（hillcraft-sc/creepysite）',
-      d:'每推开一扇门，隐藏的「恐惧等级」就涨一点：灯光闪烁、低语、注视的眼睛、影子、故障、跳吓脸会越来越频繁。手电筒跟着光标，幽灵光标会模仿你，甚至替你开门。声音全部由浏览器实时合成。<br>通关口令：<span class="hr-code-hint">开门</span>',
-      w:'⚠ 突发惊吓 / 闪烁画面 / 恐怖音效 · 光敏性癫痫及心脏不适者请勿体验',
-      kind:'embed', src:'horror/house/', code:'开门', wait:25 },
-    { t:'第 2 关 · 守夜灯', sub:'VIGIL（shooktherat-cloud/spooky-website）',
-      d:'开头是一页看起来很正常的高端智能家居宣传页。往下滚，文案开始被替换、参数出错、评论区混进「来自这个房间」的评价，价格变成「已安装」。最后网站黑掉，只剩一条 02:13 的走廊，有东西正在靠近。<br>通关口令：<span class="hr-code-hint">守夜</span>',
-      w:'⚠ 慢热心理恐怖 / 终局突发惊吓 · 建议戴耳机',
-      kind:'embed', src:'horror/vigil/', code:'守夜', wait:30 },
-    { t:'第 3 关 · 熟悉的人', sub:'Familiar（angzeli/scary-marketing-website）',
-      d:'一个虚构「AI 陪伴」公司的落地页。前半段完全正常，越往下越不对劲：同一条用户评价反复出现、常见问题每次打开答案都不一样、页面像旧纸一样发黄。底部会引用你待了多久、在哪停留、在聊天框里打了什么字，还有一个第二光标跟着你，越来越近。<br>通关口令：<span class="hr-code-hint">陪伴</span>',
-      w:'⚠ 心理恐怖 / 模拟监控 / 第二光标',
-      kind:'embed', src:'horror/familiar/', code:'陪伴', wait:30 },
-    { t:'第 4 关 · 云栖山三日团', sub:'微信群聊模拟（Super-huihui/AnTutravel）',
-      d:'一个微信群聊页面，消息会自己一条条弹出来，全程约 4–5 分钟。99 元旅游团的群聊一步步失控：字体从黑体变楷体再变宋体，语音消息可以「转文字」（建议转），照片点开要等一秒才知道不对，位置共享里的红点在动。记得看右上角——谁「已退群」却还在发消息。<br>通关口令：<span class="hr-code-hint">云栖山</span>',
-      w:'⚠ 建议戴耳机 · 环境音自动响起 · 心脏病人及易受惊吓者请勿体验',
-      kind:'embed', src:'horror/antutravel/', code:'云栖山', wait:45 },
-    { t:'第 5 关 · 颤抖之美', sub:'Staggering Beauty（原站已下线，本地复刻）',
-      d:'一条黑色小虫跟着鼠标轻轻扭动。晃动太猛，屏幕会炸开强烈闪烁和刺耳噪音。原站已关闭，这里放了本地复刻版。<br>通关口令：<span class="hr-code-hint">虫</span>',
-      w:'⚠ 极强光敏警告 · 快速闪烁 + 刺耳噪音',
-      kind:'embed', src:'horror/staggering/', code:'虫', wait:20 },
-    { t:'第 6 关 · ANNE.JPG 存档', sub:'早期 shock site 存档复刻',
-      d:'一张看起来平平无奇的老图片。点开之后，屏幕会被剧烈摇晃的尖叫脸占满，配上刺耳音效。原站早已关闭，这里复刻了当年的经典效果。<br>通关口令：<span class="hr-code-hint">存档</span>',
-      w:'⚠ 剧烈摇晃 / 尖叫音效',
-      kind:'embed', src:'horror/anne/', code:'存档', wait:20 }
-  ];
-  var hrIdx = 0, hrLeft = 0, hrTimer = null, hrUnlocked = false;
-
-  function hrEscape(str) {
-    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-  function syncHorrorPass() {
-    var btn = $id('hrPass'); if (!btn) return;
-    var code = ($id('hrCode') && $id('hrCode').value.trim()) || '';
-    var chk = $id('hrChk') && $id('hrChk').checked;
-    var lv = HORROR_LEVELS[hrIdx];
-    btn.disabled = !(hrUnlocked && code === lv.code && chk);
-  }
-  function renderHorror(idx) {
-    hrIdx = idx;
-    clearInterval(hrTimer);
-    var lv = HORROR_LEVELS[idx];
-    hrLeft = lv.wait;
-    hrUnlocked = false;
-    var body = '';
-    body = '<iframe class="hr-frame" src="' + hrEscape(lv.src) + '" title="' + hrEscape(lv.t) + '" allow="autoplay; fullscreen" allowfullscreen></iframe>';
-    $id('hrShell').innerHTML =
-      '<div class="hr-top"><span class="hr-prog">闯关进度：第 ' + (idx + 1) + ' / ' + HORROR_LEVELS.length + ' 关</span>' +
-      '<div class="hr-bar"><div style="width:' + Math.round((idx / HORROR_LEVELS.length) * 100) + '%"></div></div></div>' +
-      '<h2 class="hr-title">' + hrEscape(lv.t) + '</h2>' +
-      '<p class="hr-sub">' + hrEscape(lv.sub) + '</p>' +
-      '<div class="hr-warn">' + hrEscape(lv.w) + '</div>' +
-      '<p class="hr-desc">' + lv.d + '</p>' +
-      body +
-      '<div class="hr-check">' +
-      '<div class="hr-row"><span class="hr-left" id="hrLeft">请认真体验本关：' + hrLeft + ' 秒后可解锁</span></div>' +
-      '<div class="hr-row"><label><input type="checkbox" id="hrChk"> 我已完整体验本关，且没有被吓到</label></div>' +
-      '<div class="hr-row"><label for="hrCode">通关口令：</label><input type="text" id="hrCode" placeholder="请输入本关口令" autocomplete="off"></div>' +
-      '<button class="hr-pass" id="hrPass" type="button" disabled>' +
-      (idx === HORROR_LEVELS.length - 1 ? '✅ 通过最后一关，前往光敏警告' : '✅ 通过本关，进入下一关') + '</button>' +
-      '</div>';
-    $id('hrChk').addEventListener('change', syncHorrorPass);
-    $id('hrCode').addEventListener('input', syncHorrorPass);
-    $id('hrPass').addEventListener('click', function () {
-      clearInterval(hrTimer);
-      if (idx + 1 < HORROR_LEVELS.length) renderHorror(idx + 1);
-      else openWarnFromAd();
-    });
-    hrTimer = setInterval(function () {
-      hrLeft--;
-      var el = $id('hrLeft');
-      if (hrLeft > 0) {
-        if (el) el.textContent = '请认真体验本关：' + hrLeft + ' 秒后可解锁';
-      } else {
-        hrUnlocked = true;
-        clearInterval(hrTimer);
-        if (el) el.textContent = '✅ 体验时间已满足，填写口令并勾选后即可通过';
-        syncHorrorPass();
-      }
-    }, 1000);
-    try { gateHorror.scrollTop = 0; } catch (e) {}
-  }
-  function startHorrorChain() {
-    hide(gateCat);
-    show(gateHorror);
-    renderHorror(0);
-  }
   $id('catNext').addEventListener('click', finishCatScare);
 
 
@@ -1876,14 +1736,14 @@
         : '<b>限制原因：</b>未满 18 周岁';
     }
     detail.style.display = 'block';
-    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateHorror); hide(gateAge); hide(gateWarn);
+    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateAge); hide(gateWarn);
     show(gateBlock);
   }
 
   function enterSite() {
     if (entered) return;
     entered = true;
-    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateHorror); hide(gateAge); hide(gateWarn); hide(gateBlock);
+    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateAge); hide(gateWarn); hide(gateBlock);
     htmlEl.classList.remove('gated');
     $id('site').hidden = false;
     window.scrollTo(0, 0);
