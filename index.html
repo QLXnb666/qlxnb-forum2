@@ -1086,6 +1086,48 @@
     #gateCat .cat-card { padding: 1.4rem 1.5rem; }
   }
 
+  /* ================= 假恐怖页面：铺垫半天，突然一只成年大象 ================= */
+  #gateElephant { background: #050505; padding: 0; z-index: 9190; overflow: hidden; color: #e8e8e8;
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Arial, sans-serif; }
+  #gateElephant .el-stage { position: relative; width: 100%; min-height: 100vh; margin: 0 !important;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 26px 18px; box-sizing: border-box; }
+  #gateElephant .el-pre { position: relative; z-index: 1; max-width: 520px; }
+  #gateElephant .el-kicker { font-size: 12px; letter-spacing: 6px; color: #7a1a1a; margin-bottom: 34px; }
+  #gateElephant .el-line { font-size: 22px; letter-spacing: 3px; color: #d6d6d6; line-height: 2.2;
+    opacity: 0; transform: translateY(8px); transition: opacity .6s, transform .6s; }
+  #gateElephant .el-line.show { opacity: 1; transform: translateY(0); }
+  #gateElephant .el-line.red { color: #ff2b3d; text-shadow: 0 0 14px rgba(255,0,40,.55); font-weight: bold; }
+  #gateElephant .el-line.shake { animation: elShake .12s infinite alternate; }
+  @keyframes elShake {
+    from { transform: translate(-2px, 0); }
+    to { transform: translate(2px, 1px); }
+  }
+  #gateElephant .el-reveal { display: none; position: fixed; inset: 0; z-index: 2;
+    background: #000; align-items: center; justify-content: center; flex-direction: column; }
+  #gateElephant.revealed .el-pre { display: none; }
+  #gateElephant.revealed .el-reveal { display: flex; animation: elBoom .18s ease-out; }
+  @keyframes elBoom {
+    from { transform: scale(1.14); filter: brightness(2.4); }
+    to { transform: scale(1); filter: brightness(1); }
+  }
+  #gateElephant .el-reveal img { width: 100%; height: 100%; object-fit: cover; display: block; position: absolute; inset: 0; }
+  #gateElephant .el-caption { position: relative; z-index: 3; margin-top: auto; width: 100%;
+    padding: 24px 16px 30px; box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.9) 45%); }
+  #gateElephant .el-big { font-size: clamp(34px, 7vw, 64px); font-weight: 900; letter-spacing: 6px;
+    color: #fff; margin: 0 0 8px; text-shadow: 0 4px 18px #000; }
+  #gateElephant .el-sub { font-size: 15px; color: #ffd54a; margin: 0 0 16px; }
+  #gateElephant .el-next {
+    display: none; margin: 0 auto; padding: 11px 26px; font-size: 15px; font-weight: bold;
+    color: #fff; background: #e50914; border: 1px solid #ff7b7b; border-radius: 999px;
+    cursor: pointer; font-family: inherit; box-shadow: 0 6px 24px rgba(0,0,0,.85);
+  }
+  #gateElephant.revealed .el-next { display: inline-block; }
+  #gateElephant .el-skip { position: fixed; right: 14px; top: 14px; z-index: 10;
+    background: rgba(255,255,255,.08); color: #aaa; border: 1px solid #333;
+    padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: inherit; }
+
 
   /* ================= 成人诱饵二：成人站（成人hub，自托管） ================= */
   #gateNggyu { background: #090909; padding: 0; z-index: 9170; overflow: hidden; }
@@ -1239,6 +1281,30 @@
   </div>
 </div>
 
+
+<!-- ============================================================
+     假恐怖页面：气氛拉满，最后突然出现一只成年大象
+     ============================================================ -->
+<div class="gate" id="gateElephant" role="dialog" aria-modal="true" aria-label="恐怖体验">
+  <button class="el-skip" id="elSkip" type="button">跳过</button>
+  <div class="el-stage">
+    <div class="el-pre">
+      <div class="el-kicker">请 保 持 安 静</div>
+      <p class="el-line" id="elLine1">……别动。</p>
+      <p class="el-line" id="elLine2">它已经进来了。</p>
+      <p class="el-line" id="elLine3">千万别抬头……</p>
+      <p class="el-line red" id="elLine4">它就在你正前方。</p>
+    </div>
+    <div class="el-reveal" id="elReveal">
+      <img src="img/elephant.jpg" alt="一只成年大象">
+      <div class="el-caption">
+        <p class="el-big">…………大象。</p>
+        <p class="el-sub">一点都不恐怖，对吧？</p>
+        <button class="el-next" id="elNext" type="button">😱 我没事，继续进入本站</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ============================================================
      第二关：年龄验证
@@ -1573,10 +1639,12 @@
     show(gateCap);
   });
 
-  /* 成人诱饵：同城的小妹妹 → 成人站（成人hub）→ ScayCute 萌猫/惊吓 → 光敏警告 */
+  /* 成人诱饵：同城的小妹妹 → 成人站（成人hub）→ ScayCute 萌猫/惊吓 → 假恐怖大象 → 光敏警告 */
   var gateNggyu = $id('gateNggyu');
   var gateCat = $id('gateCat');
+  var gateElephant = $id('gateElephant');
   var catTimer = null, catTimeTimer = null, catFallback = null, catScared = false;
+  var elTimers = [];
   function openNggyuFromAd() {
     hide(gateAd);
     var f = $id('ngFrame');
@@ -1599,7 +1667,9 @@
   function openWarnFromAd() {
     hide(gateNggyu);
     hide(gateCat);
+    hide(gateElephant);
     hide(gateAd);
+    clearElTimers();
     clearTimeout(catTimer); clearInterval(catTimeTimer); clearTimeout(catFallback);
     try { $id('ngFrame').src = 'about:blank'; } catch (e) {}
     $id('warnChk').checked = false;
@@ -1648,10 +1718,59 @@
     $id('catFace').style.display = 'none';
     $id('catNext').style.display = 'none';
     gateCat.classList.remove('cat-scared');
-    openWarnFromAd();
+    openElephantFromCat();
   }
   $id('catClick').addEventListener('click', triggerCatScare);
   $id('catNext').addEventListener('click', finishCatScare);
+
+  /* 假恐怖页面：黑屏铺垫 3.8 秒 → 突然蹦出一只成年大象 → 3 秒后自动进光敏警告 */
+  function clearElTimers() {
+    elTimers.forEach(function (t) { clearTimeout(t); });
+    elTimers = [];
+  }
+  function elTrumpet() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ac = new AC(), o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(150, ac.currentTime);
+      o.frequency.exponentialRampToValueAtTime(430, ac.currentTime + 0.32);
+      o.frequency.exponentialRampToValueAtTime(105, ac.currentTime + 1.15);
+      g.gain.setValueAtTime(0.0001, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.18, ac.currentTime + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 1.25);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + 1.3);
+    } catch (e) {}
+  }
+  function openElephantFromCat() {
+    hide(gateCat);
+    clearElTimers();
+    gateElephant.classList.remove('revealed');
+    ['elLine1','elLine2','elLine3','elLine4'].forEach(function (id) {
+      var el = $id(id); if (el) el.classList.remove('show', 'shake');
+    });
+    show(gateElephant);
+    try { gateElephant.scrollTop = 0; } catch (e) {}
+    elTimers.push(setTimeout(function () { $id('elLine1').classList.add('show'); }, 200));
+    elTimers.push(setTimeout(function () { $id('elLine2').classList.add('show'); }, 1100));
+    elTimers.push(setTimeout(function () { $id('elLine3').classList.add('show'); }, 2000));
+    elTimers.push(setTimeout(function () {
+      $id('elLine4').classList.add('show', 'shake');
+    }, 3000));
+    elTimers.push(setTimeout(function () {
+      gateElephant.classList.add('revealed');
+      elTrumpet();
+    }, 3800));
+    elTimers.push(setTimeout(finishElephant, 6800));
+  }
+  function finishElephant() {
+    clearElTimers();
+    openWarnFromAd();
+  }
+  $id('elNext').addEventListener('click', finishElephant);
+  $id('elSkip').addEventListener('click', finishElephant);
 
 
   /* ==========================================================
@@ -1715,14 +1834,14 @@
         : '<b>限制原因：</b>未满 18 周岁';
     }
     detail.style.display = 'block';
-    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateAge); hide(gateWarn);
+    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateElephant); hide(gateAge); hide(gateWarn);
     show(gateBlock);
   }
 
   function enterSite() {
     if (entered) return;
     entered = true;
-    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateAge); hide(gateWarn); hide(gateBlock);
+    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateElephant); hide(gateAge); hide(gateWarn); hide(gateBlock);
     htmlEl.classList.remove('gated');
     $id('site').hidden = false;
     window.scrollTo(0, 0);
