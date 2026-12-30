@@ -1133,6 +1133,17 @@
     background: rgba(255,255,255,.08); color: #aaa; border: 1px solid #333;
     padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: inherit; }
 
+  /* ================= 别回头：沉浸式恐怖体验（自托管） ================= */
+  #gateDlb { background: #000; padding: 0; z-index: 9180; overflow: hidden; }
+  #gateDlb .dlb-frame { position: absolute; inset: 0; width: 100%; height: 100%;
+    border: 0; display: block; background: #000; }
+  #gateDlb .dlb-next { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 30; padding: 11px 28px; font-size: 15px; font-weight: bold; color: #fff;
+    background: #e50914; border: 1px solid #ff7b7b; border-radius: 999px; cursor: pointer;
+    font-family: inherit; box-shadow: 0 6px 24px rgba(0,0,0,.9); white-space: nowrap; }
+  #gateDlb .dlb-next:hover { filter: brightness(1.14); }
+  @media (max-width: 640px) { #gateDlb .dlb-next { bottom: 12px; font-size: 14px; } }
+
 
   /* ================= 成人诱饵二：成人站（成人hub，自托管） ================= */
   #gateNggyu { background: #090909; padding: 0; z-index: 9170; overflow: hidden; }
@@ -1309,6 +1320,14 @@
       </div>
     </div>
   </div>
+</div>
+
+<!-- ============================================================
+     别回头：沉浸式恐怖体验（自托管，脸部已换成指定照片）
+     ============================================================ -->
+<div class="gate" id="gateDlb" role="dialog" aria-modal="true" aria-label="别回头">
+  <iframe class="dlb-frame" id="dlbFrame" title="别回头" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  <button class="dlb-next" id="dlbNext" type="button">😱 我没事，继续进入本站</button>
 </div>
 
 <!-- ============================================================
@@ -1648,6 +1667,7 @@
   var gateNggyu = $id('gateNggyu');
   var gateCat = $id('gateCat');
   var gateElephant = $id('gateElephant');
+  var gateDlb = $id('gateDlb');
   var catTimer = null, catTimeTimer = null, catFallback = null, catScared = false;
   var elTimers = [];
   function openNggyuFromAd() {
@@ -1673,10 +1693,12 @@
     hide(gateNggyu);
     hide(gateCat);
     hide(gateElephant);
+    hide(gateDlb);
     hide(gateAd);
     clearElTimers();
     clearTimeout(catTimer); clearInterval(catTimeTimer); clearTimeout(catFallback);
     try { $id('ngFrame').src = 'about:blank'; } catch (e) {}
+    try { $id('dlbFrame').src = 'about:blank'; } catch (e) {}
     $id('warnChk').checked = false;
     syncWarn();
     show(gateWarn);
@@ -1771,10 +1793,15 @@
   }
   function finishElephant() {
     clearElTimers();
-    openWarnFromAd();
+    hide(gateElephant);
+    var f = $id('dlbFrame');
+    try { f.src = 'dont-look-back/index.html'; } catch (e) {}
+    show(gateDlb);
+    try { gateDlb.scrollTop = 0; } catch (e) {}
   }
   $id('elNext').addEventListener('click', finishElephant);
   $id('elSkip').addEventListener('click', finishElephant);
+  $id('dlbNext').addEventListener('click', openWarnFromAd);
 
 
   /* ==========================================================
@@ -1838,14 +1865,14 @@
         : '<b>限制原因：</b>未满 18 周岁';
     }
     detail.style.display = 'block';
-    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateElephant); hide(gateAge); hide(gateWarn);
+    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateElephant); hide(gateDlb); hide(gateAge); hide(gateWarn);
     show(gateBlock);
   }
 
   function enterSite() {
     if (entered) return;
     entered = true;
-    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateElephant); hide(gateAge); hide(gateWarn); hide(gateBlock);
+    hide(gate404); hide(gateCap); hide(gateAd); hide(gateNggyu); hide(gateCat); hide(gateElephant); hide(gateDlb); hide(gateAge); hide(gateWarn); hide(gateBlock);
     htmlEl.classList.remove('gated');
     $id('site').hidden = false;
     window.scrollTo(0, 0);
