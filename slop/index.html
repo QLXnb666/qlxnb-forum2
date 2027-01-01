@@ -277,41 +277,64 @@ const trShown = {}
 function regText(s){ const k=uid(); textStore.set(k,String(s)); return k }
 const trInflight = {}
 let trQueue = Promise.resolve(), trLast = 0
+async function trBili(s, model){
+  const body = {
+    model, messages:[{role:'user',content:'把下面文本译成简体中文，只输出译文，不要解释；如果原文已经是中文就原样输出：\n' + s}],
+    temperature:0, max_tokens:400, stream:false, chat_template_kwargs:{enable_thinking:false}
+  }
+  const r = await fetch('https://index-translate.bilibili.com/v1/chat/completions',{
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+  })
+  if(!r.ok) return null
+  const d = await r.json()
+  let t = d?.choices?.[0]?.message?.content || ''
+  if(t.includes('</think>')) t = t.split('</think>')[1]
+  t = t.replace(/^<think>[\s\S]*?<\/think>/,'').trim()
+  if(!t) return null
+  const already = t === s && /[\u4e00-\u9fff]/.test(s)
+  return {text:t, already, src:'auto'}
+}
+async function trGoogle(s){
+  const u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=' + encodeURIComponent(s)
+  const r = await fetch(u)
+  if(!r.ok) return null
+  const d = await r.json()
+  const t = Array.isArray(d[0]) ? d[0].map(x=>x[0]||'').join('') : ''
+  if(!t) return null
+  return /^zh/i.test(d[2]||'') ? {text:s, already:true, src:d[2]} : {text:t, already:false, src:d[2]||'auto'}
+}
+async function trMyMemory(s){
+  const u = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(s) + '&langpair=auto|zh-CN'
+  const r = await fetch(u)
+  if(!r.ok) return null
+  const d = await r.json()
+  const t = d?.responseData?.translatedText
+  if(!t || /MYMEMORY WARNING/.test(t)) return null
+  return {text:t, already:false, src:'auto'}
+}
 async function translateToZh(text){
   const s = String(text||'').trim()
   if(!s) return {text:s, already:true}
   if(trCache[s]) return trCache[s]
   if(trInflight[s]) return trInflight[s]
   trInflight[s] = (async () => {
-    let out = null
-    for(let attempt=0; attempt<3 && !out; attempt++){
-      // 串行节流，避免触发公开免费端点的匿名限流
-      trQueue = trQueue.then(async () => {
-        const wait = Math.max(0, 450 - (now()-trLast))
-        if(wait) await new Promise(r=>setTimeout(r,wait))
-        trLast = now()
-        try{
-          const u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=' + encodeURIComponent(s)
-          const r = await fetch(u)
-          if(r.ok){
-            const d = await r.json()
-            const translated = Array.isArray(d[0]) ? d[0].map(x=>x[0]||'').join('') : ''
-            const src = d[2] || ''
-            if(translated) out = /^zh/i.test(src) ? {text:s, already:true, src} : {text:translated, already:false, src}
-          }
-        }catch(e){}
-        if(!out){
-          try{
-            const u = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(s) + '&langpair=auto|zh-CN'
-            const r = await fetch(u)
-            if(r.ok){ const d=await r.json(); const t=d?.responseData?.translatedText
-              if(t && !/MYMEMORY WARNING/.test(t)) out={text:t,already:false,src:'auto'} }
-          }catch(e){}
-        }
-      })
-      await trQueue
-      if(!out) await new Promise(r=>setTimeout(r,900*(attempt+1)))
-    }
+    // 串行节流，避免触发公开免费端点的限流
+    trQueue = trQueue.then(async () => {
+      const wait = Math.max(0, 400 - (now()-trLast))
+      if(wait) await new Promise(r=>setTimeout(r,wait))
+      trLast = now()
+      const providers = [
+        ()=>trBili(s,'Index-Translate-2B'),
+        ()=>trBili(s,'Index-Translate-35B-A3B'),
+        ()=>trGoogle(s),
+        ()=>trMyMemory(s)
+      ]
+      for(const fn of providers){
+        try{ const out = await fn(); if(out) return out }catch(e){}
+      }
+      return null
+    })
+    const out = await trQueue
     if(!out) return {text:s, already:false, failed:true}
     trCache[s]=out
     try{ localStorage.setItem(TR_CACHE_KEY, JSON.stringify(Object.fromEntries(Object.entries(trCache).slice(-300)))) }catch(e){}
