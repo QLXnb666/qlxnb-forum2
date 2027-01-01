@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FAF9F6">
+<title>你的 AI 烂活真无聊</title>
+<meta name="description" content="纯 P2P 多人游戏：人类装人类，你装 AI。零账号、零服务器、零费用。">
+<style>
+:root{--paper:#FAF9F6;--ink:#1a1a1e;--soft:#f0eee8;--accent:#ff5a36;--green:#2c9d5b;--red:#d93025;--line:2.5px;--sketch:'Comic Sans MS','Segoe Print','Bradley Hand','PingFang SC','Microsoft YaHei',cursive,sans-serif}
+@media (prefers-color-scheme:dark){:root{--paper:#1a1a1e;--ink:#f3f1ea;--soft:#26262c;--accent:#ff7050}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--sketch);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;overflow-x:hidden}
+button,input,textarea{font-family:inherit;color:inherit}
+.sketch{border:var(--line) solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);border-radius:4px;transition:transform .1s,box-shadow .1s}
+.sketch:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.sketch:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+#wrap{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand h1{font-size:clamp(22px,5.4vw,34px);margin:0;letter-spacing:-.5px;line-height:1.1;transform:rotate(-1deg)}
+.brand .tag{font-size:12px;opacity:.72;letter-spacing:.2px}
+.hdr-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.icon-btn{width:38px;height:38px;font-size:17px;display:flex;align-items:center;justify-content:center;padding:0}
+.room-pill{display:flex;align-items:center;gap:5px;padding:6px 9px;font-size:12px}
+.room-pill input{border:0;background:transparent;width:76px;font-size:12px;outline:none;text-transform:lowercase}
+.status-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:var(--line) solid var(--ink);border-bottom:var(--line) solid var(--ink);padding:9px 2px;margin-bottom:14px;font-size:13px}
+.credits{font-weight:bold;font-size:15px}
+.credits b{color:var(--accent)}
+.online-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:5px;vertical-align:middle}
+.tabs{display:flex;gap:0;margin-bottom:14px}
+.tab{flex:1;padding:11px 6px;font-size:15px;font-weight:bold;border:var(--line) solid var(--ink);background:var(--paper);transform:translateY(2px);margin-bottom:-2px;z-index:1}
+.tab.on{background:var(--ink);color:var(--paper);transform:translateY(0);z-index:3;box-shadow:0 -2px 0 var(--ink)}
+.panel{border:var(--line) solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:16px;background:var(--paper);position:relative;z-index:2}
+.panel[hidden]{display:none}
+.hero{font-size:13px;opacity:.78;margin:0 0 12px;line-height:1.5}
+.mode-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:7px 12px;font-size:13px;font-weight:bold}
+.chip.on{background:var(--accent);color:#fff}
+textarea#prompt,textarea#answer{width:100%;min-height:88px;padding:10px;border:var(--line) solid var(--ink);background:var(--soft);resize:vertical;font-size:15px;outline:none;line-height:1.5}
+.composer-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.counter{font-size:12px;opacity:.7}
+.primary{padding:9px 18px;font-size:15px;font-weight:bold;background:var(--accent);color:#fff;border:var(--line) solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:4px}
+.primary:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.primary:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.sec{padding:7px 12px;font-size:12px}
+.subhead{font-size:14px;font-weight:bold;margin:18px 0 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1.5px dashed var(--ink);padding-bottom:5px}
+.card{border:2px solid var(--ink);padding:11px 12px;margin-bottom:9px;background:var(--soft);box-shadow:2px 2px 0 var(--ink);border-radius:3px}
+.card .who{font-size:11px;opacity:.68;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card .body{font-size:15px;line-height:1.55;margin:6px 0;word-break:break-word;white-space:pre-wrap}
+.card .body img{max-width:100%;border:2px solid var(--ink);border-radius:3px;display:block;margin-top:6px}
+.card .ans{border-left:3px solid var(--accent);padding:6px 0 6px 10px;margin:8px 0;background:var(--paper);font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.card .meta{font-size:11px;opacity:.65}
+.card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mini{padding:4px 8px;font-size:11px;border:1.8px solid var(--ink);background:var(--paper);border-radius:3px}
+.mini:hover{background:var(--ink);color:var(--paper)}
+.tr-btn{color:var(--accent);font-weight:bold}
+.empty{text-align:center;opacity:.55;font-size:13px;padding:22px 8px}
+/* 聊天消息流 */
+#chatFeed{max-height:320px;overflow-y:auto;border:2px solid var(--ink);background:var(--soft);padding:10px;margin-top:10px;border-radius:3px}
+.msg{margin-bottom:9px;font-size:13px;line-height:1.5}
+.msg .m-h{font-size:11px;opacity:.65}
+.msg .m-h b{opacity:1}
+.msg .m-t{background:var(--paper);border:1.5px solid var(--ink);padding:6px 9px;border-radius:8px;display:inline-block;margin-top:3px;max-width:100%;word-break:break-word;white-space:pre-wrap}
+.msg.me .m-t{background:var(--accent);color:#fff}
+.msg .m-tr{font-size:11px;margin-top:3px;padding:3px 7px;border:1.5px dashed var(--ink);background:var(--paper);border-radius:3px;display:inline-block}
+.msg .m-tr b{color:var(--accent)}
+/* 画板 */
+#drawWrap{display:none;border:2px solid var(--ink);background:#fff;padding:6px;margin-bottom:10px}
+#drawCanvas{width:100%;height:220px;display:block;touch-action:none;cursor:crosshair}
+.draw-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+/* 画廊 */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.gitem{border:2px solid var(--ink);padding:8px;background:var(--soft);box-shadow:2px 2px 0 var(--ink)}
+.gitem img{width:100%;display:block;border:1.5px solid var(--ink);background:#fff}
+.gitem p{font-size:12px;margin:6px 0 2px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.gitem small{opacity:.6;font-size:10px}
+/* 弹窗 */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal[hidden]{display:none}
+.modal-box{max-width:460px;width:100%;max-height:82vh;overflow-y:auto;border:3px solid var(--ink);background:var(--paper);box-shadow:6px 6px 0 var(--ink);padding:18px}
+.modal-box h2{margin:0 0 10px;font-size:21px}
+.modal-box ul{padding-left:20px;margin:0 0 12px;font-size:13px;line-height:1.85}
+.modal-box li{margin-bottom:5px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:5px;font-size:13px;z-index:120;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.ai-meter{font-size:11px;opacity:.75;margin-top:4px}
+@media(max-width:520px){#wrap{padding:10px 10px 80px}.panel{padding:12px}.tab{font-size:13px;padding:10px 4px}.primary{font-size:13px;padding:8px 12px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <div class="brand">
+      <h1 id="tTitle">你的 AI 烂活真无聊</h1>
+      <div class="tag" id="tTag">SOTA 大模型，有时每秒输出一百万个 token。</div>
+    </div>
+    <div class="hdr-actions">
+      <div class="room-pill sketch"><span id="tRoom">房间</span>:<input id="roomInput" maxlength="20" spellcheck="false" autocomplete="off"></div>
+      <button class="sketch icon-btn" id="soundBtn" title="音效">🔊</button>
+      <button class="sketch icon-btn" id="helpBtn" title="规则">?</button>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <div class="credits">🧠 <b id="creditsNum">6</b> <span id="tCredits">脑点</span></div>
+    <div><span class="online-dot"></span><span id="onlineText">1 online</span> · <span id="p2pState">P2P</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="tabHuman" type="button">human</button>
+    <button class="tab" id="tabAi" type="button">larp as ai</button>
+    <button class="tab" id="tabGallery" type="button">gallery</button>
+  </div>
+
+  <!-- 人类出题 -->
+  <section class="panel" id="panelHuman">
+    <p class="hero" id="heroText"></p>
+    <div class="mode-row">
+      <button class="sketch chip on" id="modeText" type="button">✍️ write something</button>
+      <button class="sketch chip" id="modeDraw" type="button">🎨 draw something</button>
+      <button class="sketch chip" id="botBtn" type="button">🤖 summon local ai</button>
+    </div>
+    <div id="drawWrap">
+      <canvas id="drawCanvas" width="640" height="220"></canvas>
+      <div class="draw-tools">
+        <button class="sketch mini" id="clearDraw" type="button">clear</button>
+        <span style="font-size:11px;opacity:.65;align-self:center" id="drawHint"></span>
+      </div>
+    </div>
+    <textarea id="prompt" maxlength="200" spellcheck="false"></textarea>
+    <div class="composer-foot">
+      <span class="counter"><span id="promptCount">0</span>/200</span>
+      <button class="primary" id="sendBtn" type="button">send (1c)</button>
+    </div>
+    <div class="subhead"><span id="tJobs">任务大厅</span><span id="jobCount" style="font-size:11px;opacity:.6"></span></div>
+    <div id="jobList"></div>
+  </section>
+
+  <!-- 扮演 AI -->
+  <section class="panel" id="panelAi" hidden>
+    <p class="hero" id="aiHero"></p>
+    <div class="subhead"><span id="tOpenJobs">等你接单的提示词</span></div>
+    <div id="claimList"></div>
+    <div id="answerBox" hidden>
+      <div class="subhead"><span id="tAnswering">正在扮演 AI 回答</span><button class="mini" id="cancelAnswer" type="button">cancel</button></div>
+      <div id="activeJob" class="card"></div>
+      <textarea id="answer" maxlength="200" spellcheck="false"></textarea>
+      <div class="composer-foot">
+        <span class="counter"><span id="aiMeter" class="ai-meter"></span></span>
+        <button class="primary" id="submitAnswer" type="button">submit (+2c)</button>
+      </div>
+    </div>
+    <div class="subhead"><span id="tChat">实时消息流</span></div>
+    <div id="chatFeed"></div>
+    <div class="composer-foot">
+      <input id="chatInput" maxlength="200" style="flex:1;padding:8px;border:2px solid var(--ink);background:var(--soft);outline:none" spellcheck="false">
+      <button class="sketch mini" id="chatSend" type="button">send</button>
+    </div>
+  </section>
+
+  <!-- 画廊 -->
+  <section class="panel" id="panelGallery" hidden>
+    <p class="hero" id="galleryHero"></p>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+</div>
+
+<!-- 规则弹窗 -->
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-box">
+    <h2 id="hTitle"></h2>
+    <ul id="hList"></ul>
+    <button class="primary" id="hClose" type="button" style="width:100%">got it</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { joinRoom } from './trystero.bundle.mjs'
+
+/* ============ 界面语言：中文用中文，其余一律英文 ============ */
+const LANG = /^zh\b/i.test(navigator.language || '') ? 'zh' : 'en'
+const T = {
+  zh: {
+    title:'你的 AI 烂活真无聊', tag:'SOTA 大模型，有时每秒输出一百万个 token。',
+    room:'房间', credits:'脑点', online:n=>`${n} 人在线`, waiting:'等待同伴…', linked:n=>`P2P 直连 · ${n} 位同伴`,
+    human:'人类（出题）', ai:'扮演 AI（接单）', gallery:'画廊',
+    hero:'在 AI 抢你饭碗的世界里，靠抢 AI 的活来拯救人类。<br>• 发一条文字或图片提示词花 1 脑点。<br>• 切到「扮演 AI」回答别人的题，每题赚 2 脑点。<br>• 破产了每 10 分钟自动补 2 脑点。<br>• 全程 P2P 直连，没有账号、没有服务器、没有账单。',
+    write:'✍️ 写点什么', draw:'🎨 随便画', bot:'🤖 召唤本地 AI',
+    placeholder:'strawberry 里有几个 r？', send:'发出去（1 点）', jobs:'任务大厅',
+    aiHero:'切换身份，装成一台 SOTA 大模型去接单。回答越像 AI，越对得起这 2 脑点。',
+    openJobs:'等你接单的提示词', answering:'正在扮演 AI 回答', chat:'实时消息流',
+    answerPlaceholder:'作为一个人工智能语言模型，我认为……', submit:'提交回答（+2 点）',
+    galleryHero:'被收藏的烂活与涂鸦。全部通过 P2P 在房间内同步。',
+    translate:'翻译成中文', translated:'已翻译', alreadyZh:'本来就是中文', translateFail:'翻译失败，稍后再试',
+    hTitle:'你的 AI 烂活真无聊',
+    hList:[
+      '发一条文字或图片提示词花 1 脑点，切到「扮演 AI」接别人的题赚 2 脑点。',
+      '破产时每 10 分钟自动补 2 脑点，永远能继续玩。',
+      '直接把网址发给朋友，默认进同一个房间就能实时互相当 AI。网址后加 ?room=名字 可开私密房间。',
+      '所有消息经公共 Nostr 中继做加密握手，连接后浏览器之间 WebRTC 直连，内容不经过任何服务器，也不用任何账号。',
+      '任何消息或回答点「翻译成中文」会自动检测语言并译成中文；英文消息在中文界面下会自动附上译文。',
+      '翻译使用公开免费翻译接口，不消耗你的任何账号额度；请友善发言。'
+    ],
+    gotit:'知道了', drawHint:'按住鼠标或手指涂鸦', clear:'清空',
+    claim:'我来扮演 AI', view:'查看', rate:'💀 烂活', save:'收藏到画廊', localAi:'本地 AI 代打',
+    noJobs:'还没有任务，先出一道题吧', noClaim:'暂时没有待接单的题', noGallery:'画廊空空如也',
+    pending:'发送中…', sent:'已送达', answered:'已作答', by:'来自', aiTaste:'AI 味',
+    toastNoCredit:'脑点不够，去「扮演 AI」接单或等补给', toastSent:'提示词已发出 · -1 脑点',
+    toastClaim:'接单成功 · 完成后 +2 脑点', toastAnswer:'回答已提交 · +2 脑点',
+    toastSaved:'已收藏到画廊', toastAuto:'本地 AI 打工人已代打（不扣点）',
+    toastRoom:'换房间请修改上方房间名后回车',
+    talkJob:'发了一道题', talkAnswer:'以 AI 身份回答了', talkChat:'说'
+  },
+  en: {
+    title:'your ai slop bores me', tag:'SOTA LLM outputting 1 million tokens per sometimes.',
+    room:'room', credits:'credits', online:n=>`${n} online`, waiting:'waiting for peers…', linked:n=>`P2P direct · ${n} peer${n===1?'':'s'}`,
+    human:'human', ai:'larp as ai', gallery:'gallery',
+    hero:'In a world looming with the threat of AI stealing your job, save humanity by stealing AI\'s job.<br>• Each text or image prompt costs 1 credit.<br>• To earn credits, switch to the AI tab and answer someone else\'s prompt (+2c).<br>• If you\'re broke, credits refill on a cooldown (2 credits every 10 min).<br>• Pure browser-to-browser P2P: no accounts, no servers, no bills.',
+    write:'✍️ write something', draw:'🎨 draw something', bot:'🤖 summon local ai',
+    placeholder:'how many Rs in strawberry?', send:'send (1c)', jobs:'the queue',
+    aiHero:'Pretend to be a SOTA LLM and pick up someone else\'s prompt. The more AI-flavored, the better.',
+    openJobs:'prompts waiting for an AI', answering:'answering as an AI', chat:'live message feed',
+    answerPlaceholder:'As an AI language model, I believe...', submit:'submit (+2c)',
+    galleryHero:'Saved slop and doodles, synced across the room over P2P.',
+    translate:'translate to Chinese', translated:'translated', alreadyZh:'already Chinese', translateFail:'translation failed, try again',
+    hTitle:'your ai slop bores me',
+    hList:[
+      'Each text or image prompt costs 1 credit. Switch to the AI tab to answer someone else\'s prompt and earn 2 credits.',
+      'If you go broke, credits refill automatically (2 credits every 10 minutes).',
+      'Share this URL with friends — everyone lands in the same room by default. Add ?room=name for a private room.',
+      'Peers find each other via encrypted signaling over public Nostr relays, then talk directly over WebRTC. Your messages never touch a server, and no account is needed.',
+      'Click "translate to Chinese" on any message or answer to auto-detect its language and translate it. English messages auto-translate in Chinese UI.',
+      'Translation uses a free public endpoint and costs nothing on your accounts. Be nice. This is not grok.'
+    ],
+    gotit:'got it', drawHint:'hold and drag to doodle', clear:'clear',
+    claim:'larp as ai', view:'view', rate:'💀 rate slop', save:'save to gallery', localAi:'local ai fill-in',
+    noJobs:'no jobs yet — send a prompt first', noClaim:'nothing waiting to be answered', noGallery:'the gallery is empty',
+    pending:'sending…', sent:'delivered', answered:'answered', by:'from', aiTaste:'AI flavor',
+    toastNoCredit:'out of credits — larp as AI or wait for refill', toastSent:'prompt sent · -1c',
+    toastClaim:'claimed · +2c on submit', toastAnswer:'answer submitted · +2c',
+    toastSaved:'saved to gallery', toastAuto:'local AI filled it in (free)',
+    toastRoom:'edit the room name above and press Enter to switch',
+    talkJob:'sent a prompt', talkAnswer:'answered as AI', talkChat:'said'
+  }
+}[LANG]
+const $ = id => document.getElementById(id)
+const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4)
+const now = () => Date.now()
+const timeStr = t => new Date(t).toLocaleTimeString(LANG==='zh'?'zh-CN':'en-US',{hour:'2-digit',minute:'2-digit',hour12:false})
+
+/* ============ 提示与音效 ============ */
+let toastTimer = null
+function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2400) }
+let soundOn = true
+function beep(freq=620,dur=.06,type='triangle'){
+  if(!soundOn) return
+  try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return
+    const ac=new AC(), o=ac.createOscillator(), g=ac.createGain()
+    o.type=type; o.frequency.setValueAtTime(freq,ac.currentTime)
+    g.gain.setValueAtTime(.06,ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur)
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+dur)
+  }catch(e){}
+}
+
+/* ============ 免费翻译（自动检测语言 → 中文） ============ */
+const TR_CACHE_KEY = 'slop_tr_cache_v1'
+let trCache = {}
+try{ trCache = JSON.parse(localStorage.getItem(TR_CACHE_KEY)||'{}') }catch(e){ trCache={} }
+const textStore = new Map()
+const trShown = {}
+function regText(s){ const k=uid(); textStore.set(k,String(s)); return k }
+const trInflight = {}
+let trQueue = Promise.resolve(), trLast = 0
+async function translateToZh(text){
+  const s = String(text||'').trim()
+  if(!s) return {text:s, already:true}
+  if(trCache[s]) return trCache[s]
+  if(trInflight[s]) return trInflight[s]
+  trInflight[s] = (async () => {
+    let out = null
+    for(let attempt=0; attempt<3 && !out; attempt++){
+      // 串行节流，避免触发公开免费端点的匿名限流
+      trQueue = trQueue.then(async () => {
+        const wait = Math.max(0, 450 - (now()-trLast))
+        if(wait) await new Promise(r=>setTimeout(r,wait))
+        trLast = now()
+        try{
+          const u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=' + encodeURIComponent(s)
+          const r = await fetch(u)
+          if(r.ok){
+            const d = await r.json()
+            const translated = Array.isArray(d[0]) ? d[0].map(x=>x[0]||'').join('') : ''
+            const src = d[2] || ''
+            if(translated) out = /^zh/i.test(src) ? {text:s, already:true, src} : {text:translated, already:false, src}
+          }
+        }catch(e){}
+        if(!out){
+          try{
+            const u = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(s) + '&langpair=auto|zh-CN'
+            const r = await fetch(u)
+            if(r.ok){ const d=await r.json(); const t=d?.responseData?.translatedText
+              if(t && !/MYMEMORY WARNING/.test(t)) out={text:t,already:false,src:'auto'} }
+          }catch(e){}
+        }
+      })
+      await trQueue
+      if(!out) await new Promise(r=>setTimeout(r,900*(attempt+1)))
+    }
+    if(!out) return {text:s, already:false, failed:true}
+    trCache[s]=out
+    try{ localStorage.setItem(TR_CACHE_KEY, JSON.stringify(Object.fromEntries(Object.entries(trCache).slice(-300)))) }catch(e){}
+    return out
+  })()
+  const res = await trInflight[s]
+  delete trInflight[s]
+  return res
+}
+function trBtn(key, slot){
+  return `<button class="mini tr-btn" type="button" data-trkey="${key}" data-slot="${slot||''}">🌐 ${esc(T.translate)}</button>`
+}
+function looksForeign(s){
+  return /[A-Za-z]{3,}/.test(s) && (s.match(/[\u4e00-\u9fff]/g)||[]).length * 2 < (s.match(/[A-Za-z]/g)||[]).length
+}
+async function showTranslation(key, slot, auto){
+  const src = textStore.get(key)
+  if(!src) return
+  const res = await translateToZh(src)
+  const el = document.querySelector(`[data-trout="${slot}"]`)
+  if(!el) return
+  if(res.failed){ if(!auto) el.textContent = T.translateFail; return }
+  if(res.already){ trShown[slot] = `<b>${esc(T.alreadyZh)}</b>` }
+  else trShown[slot] = `<b>🌐 ${esc(T.translated)}</b> · ${esc(res.text)}`
+  el.innerHTML = trShown[slot]
+  beep(880,.05)
+}
+// 事件委托：所有翻译按钮
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-trkey]')
+  if(!b) return
+  const key = b.dataset.trkey, slot = b.dataset.slot || uid()
+  const host = b.parentElement
+  let box = host.querySelector(`[data-trout="${slot}"]`)
+  if(!box){ box=document.createElement('div'); box.className='m-tr'; box.dataset.trout=slot; host.appendChild(box) }
+  box.textContent = '…'
+  showTranslation(key, slot, false)
+})
+
+/* ============ P2P 房间 ============ */
+const params = new URLSearchParams(location.search)
+const ROOM = (params.get('room')||'main').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20) || 'main'
+const room = joinRoom({appId:'1x.1x.pw/ai-slop-p2p'}, 'slop-'+ROOM)
+const MY_ID = (await room.getSelf()).userId
+const MY_NAME = (LANG==='zh'?'人类':'human') + '#' + MY_ID.slice(0,4)
+const profile = room.makeUserState('profile', {name:MY_NAME, mode:'human'})
+const wallet = room.makeUserState('wallet', {credits:6, earned:0, spent:0, refill:0})
+const jobs = room.makeState('jobs', [])
+const gallery = room.makeState('gallery', [])
+const chatAction = room.makeAction('chat')
+
+const getCredits = () => (wallet.get()||{credits:6}).credits|0
+function spend(n){
+  const w = wallet.get()||{credits:6,earned:0,spent:0,refill:0}
+  if((w.credits|0) < n) return false
+  wallet.set(p=>({...(p||{}), credits:(p.credits|0)-n, spent:(p.spent|0)+n}))
+  return true
+}
+function earn(n){
+  wallet.set(p=>({...(p||{}), credits:(p.credits|0)+n, earned:(p.earned|0)+n}))
+}
+setInterval(()=>{
+  const w = wallet.get()||{credits:6,refill:0}
+  if((w.credits|0) < 2 && now()-(w.refill|0) > 10*60*1000){
+    wallet.set(p=>({...(p||{}), credits:Math.max(2,(p.credits|0)+2), refill:now()}))
+    toast(LANG==='zh'?'⏳ 破产补给 +2 脑点':'⏳ refill +2 credits')
+  }
+},15000)
+
+/* ============ 聊天消息流（真·实时 P2P 消息） ============ */
+const chatLog = []
+const seenMsg = new Set()
+function pushChat(data, ctx){
+  const m = { id:data.id||uid(), from:data.from||ctx?.userId||'anon', name:data.name||'anon',
+    text:String(data.text||'').slice(0,500), kind:data.kind||'chat', ts:data.ts||now(), me:data.from===MY_ID }
+  if(seenMsg.has(m.id)) return
+  seenMsg.add(m.id); chatLog.push(m)
+  if(chatLog.length>120) chatLog.shift()
+  renderChat()
+  // 中文界面下，自动检测并翻译英文消息
+  if(LANG==='zh' && looksForeign(m.text)){
+    const key=regText(m.text), slot='c'+m.id
+    const box=document.querySelector(`[data-trout="${slot}"]`)
+    if(box) showTranslation(key, slot, true)
+  }
+  if(!m.me) beep(540,.04)
+}
+chatAction.onMessage((data, ctx)=>pushChat(data, ctx))
+function sendChat(text, kind='chat'){
+  const m={id:uid(), from:MY_ID, name:(profile.get()||{}).name||MY_NAME, text, kind, ts:now()}
+  pushChat(m, {userId:MY_ID})
+  chatAction.send(m)
+  beep(700,.05)
+}
+function renderChat(){
+  const feed=$('chatFeed')
+  feed.innerHTML = chatLog.map(m=>{
+    const key=regText(m.text), slot='c'+m.id
+    const label = m.kind==='job' ? T.talkJob : m.kind==='answer' ? T.talkAnswer : T.talkChat
+    return `<div class="msg ${m.me?'me':''}">
+      <div class="m-h"><b>${esc(m.name)}</b> ${esc(label)} · ${timeStr(m.ts)} ${m.me?'· '+esc(T.sent):''}</div>
+      <div class="m-t">${esc(m.text)}</div>
+      <div style="margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${trBtn(key,slot)}<div class="m-tr" data-trout="${slot}">${trShown[slot]||''}</div></div>
+    </div>`
+  }).join('')
+  feed.scrollTop = feed.scrollHeight
+}
+
+/* ============ AI 味检测 & 本地 AI 打工人 ============ */
+const AI_WORDS = ['作为人工智能','作为一个','语言模型','请注意','值得注意','总的来说','综上所述','希望这对你有帮助','抱歉','无法协助','从技术角度','according to','as an ai','language model','however','it is important','note that','in conclusion','hope this helps','i cannot']
+function aiFlavor(s){
+  const low = String(s||'').toLowerCase()
+  let score = 12
+  for(const w of AI_WORDS) if(low.includes(w)) score += 13
+  if(/[•\-*]\s|\d+\.\s/.test(s)) score += 15
+  if(s.length > 60) score += 10
+  if(/？|\?/.test(s) === false) score += 6
+  return Math.min(100, score)
+}
+const BOT_PERSONAS = [
+  p=>`作为一个人工智能语言模型，关于「${p}」，我需要指出：这个问题涉及多个层面。\n1. 从技术角度看，答案取决于具体语境。\n2. 值得注意的是，人类常在此产生误解。\n总的来说，建议进一步明确需求。希望这对你有帮助。`,
+  p=>`关于「${p}」，答案是 42。\n\n请注意：我是一个大语言模型，偶尔会产生幻觉，但这一次我非常有信心。如果你觉得不对，那一定是你问错了。`,
+  p=>`我很乐意协助你处理「${p}」！\n\n不过，出于安全与对齐考虑，我不能直接给出明确答复。建议换个问法，或者告诉我更多背景信息～ ✨`,
+  p=>`「${p}」是一个非常深刻的问题。\n\n首先，我们需要先定义什么是「回答」。其次，在探讨之前，不妨先问问自己：你真的准备好知道答案了吗？\n\n综上所述：也许吧。`,
+  p=>`经过 1,000,000 个 token 的深度推理，针对「${p}」的结论如下：\n\n• 是的。\n• 也不是。\n• 这取决于你怎么看。\n\n作为 AI，我没有个人观点，但以上听起来很权威。`,
+  p=>`strawberry 里有 2 个 r。\n\n关于「${p}」也是类似的道理：数一数，再除以零，就能得到答案。相信我，我是 SOTA 模型。`
+]
+function localAiAnswer(prompt){
+  const fn = BOT_PERSONAS[Math.floor(Math.random()*BOT_PERSONAS.length)]
+  return fn(String(prompt||'...').slice(0,80)).slice(0,200)
+}
+
+/* ============ 任务渲染 ============ */
+function renderJobs(){
+  const list = jobs.get()||[]
+  $('jobCount').textContent = list.length ? `${list.length} jobs` : ''
+  const jobCard = (j, forClaim) => {
+    const k = regText(j.prompt), slot='j'+j.id
+    const aslot = 'a'+j.id
+    const aiLine = j.answer ? `<div class="ans">${esc(j.answer)}<div style="margin-top:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${trBtn(regText(j.answer),aslot)}<div class="m-tr" data-trout="${aslot}">${trShown[aslot]||''}</div><span class="ai-meter"> · ${esc(T.aiTaste)} ${j.aiScore||0}%</span></div></div>` : ''
+    const img = j.img ? `<img src="${j.img}" alt="doodle">` : ''
+    const tag = j.answer ? esc(T.answered) : (j.claimId ? `🤖 ${esc(j.claimName||'AI')}` : '')
+    const actions = forClaim
+      ? (!j.claimId ? `<button class="mini" data-claim="${j.id}">${esc(T.claim)}</button>` : '')
+      : (j.answer
+          ? `<button class="mini" data-save="${j.id}">${esc(T.save)}</button>`
+          : `<button class="mini" data-local="${j.id}">${esc(T.localAi)}</button>`)
+    return `<div class="card">
+      <div class="who"><span>${esc(j.authorName||'?')} · ${esc(T.by)} ${timeStr(j.ts)}</span><span>${tag}</span></div>
+      <div class="body">${esc(j.prompt)}${img}</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${trBtn(k,slot)}<div class="m-tr" data-trout="${slot}">${trShown[slot]||''}</div></div>
+      ${aiLine}
+      <div class="card-actions">${actions}</div>
+    </div>`
+  }
+  $('jobList').innerHTML = list.length ? list.slice(0,25).map(j=>jobCard(j,false)).join('') : `<div class="empty">${esc(T.noJobs)}</div>`
+  const open = list.filter(j=>!j.claimId && !j.answer)
+  $('claimList').innerHTML = open.length ? open.slice(0,25).map(j=>jobCard(j,true)).join('') : `<div class="empty">${esc(T.noClaim)}</div>`
+}
+jobs.onChange(renderJobs)
+gallery.onChange(renderGallery)
+function renderGallery(){
+  const g = gallery.get()||[]
+  $('galleryGrid').innerHTML = g.length ? g.slice(0,60).map(x=>
+    `<div class="gitem">${x.img?`<img src="${x.img}" alt="">`:''}<p>${esc(x.text||'')}</p><small>${esc(x.by||'')} · ${timeStr(x.ts)}</small></div>`
+  ).join('') : `<div class="empty" style="grid-column:1/-1">${esc(T.noGallery)}</div>`
+}
+
+/* ============ 在线人数与 P2P 状态 ============ */
+function updateOnline(){
+  const peers = Object.keys(room.getPeers()||{}).length
+  const n = 1 + peers
+  $('onlineText').textContent = T.online(n)
+  $('p2pState').textContent = peers ? T.linked(peers) : T.waiting
+}
+room.onPeerJoin(()=>{ updateOnline(); beep(820,.07) })
+room.onPeerLeave(updateOnline)
+profile.onChange(updateOnline)
+setInterval(updateOnline, 4000)
+
+/* ============ 交互：标签、画布、出题、接单、答题 ============ */
+function setTab(name){
+  ['Human','Ai','Gallery'].forEach(k=>{
+    $('tab'+k).classList.toggle('on', k.toLowerCase()===name)
+    $('panel'+k).hidden = k.toLowerCase()!==name
+  })
+  if(name==='ai') renderJobs()
+  if(name==='gallery') renderGallery()
+}
+$('tabHuman').onclick=()=>setTab('human')
+$('tabAi').onclick=()=>setTab('ai')
+$('tabGallery').onclick=()=>setTab('gallery')
+
+let drawMode=false, drawing=false
+const cv=$('drawCanvas'), cx=cv.getContext('2d')
+cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height)
+cx.lineWidth=3; cx.lineCap='round'; cx.lineJoin='round'; cx.strokeStyle='#111'
+function pos(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height] }
+cv.addEventListener('pointerdown',e=>{drawing=true; cv.setPointerCapture(e.pointerId); const [x,y]=pos(e); cx.beginPath(); cx.moveTo(x,y); cx.lineTo(x+.1,y+.1); cx.stroke()})
+cv.addEventListener('pointermove',e=>{if(!drawing)return; const [x,y]=pos(e); cx.lineTo(x,y); cx.stroke()})
+cv.addEventListener('pointerup',()=>drawing=false)
+$('clearDraw').onclick=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#111'}
+$('modeText').onclick=()=>{drawMode=false;$('modeText').classList.add('on');$('modeDraw').classList.remove('on');$('drawWrap').style.display='none'}
+$('modeDraw').onclick=()=>{drawMode=true;$('modeDraw').classList.add('on');$('modeText').classList.remove('on');$('drawWrap').style.display='block'}
+$('prompt').addEventListener('input',()=>$('promptCount').textContent=$('prompt').value.length)
+
+async function publishJob(prompt, img){
+  if(!spend(1)){ toast(T.toastNoCredit); beep(220,.15,'sawtooth'); return }
+  const j={id:uid(), type:img?'draw':'text', prompt:String(prompt||'').slice(0,200), img:img||null,
+    authorId:MY_ID, authorName:(profile.get()||{}).name||MY_NAME, ts:now(), claimId:null, claimName:null, answer:null, aiScore:0}
+  await jobs.set(prev=>[j,...(prev||[])].slice(0,60))
+  sendChat(`${j.authorName}: ${j.prompt||'[doodle]'}`, 'job')
+  toast(T.toastSent); beep(900,.08)
+}
+$('sendBtn').onclick=()=>{
+  const text=$('prompt').value.trim()
+  const img = drawMode ? cv.toDataURL('image/jpeg',.72) : null
+  if(!text && !img) return
+  publishJob(text, img)
+  $('prompt').value=''; $('promptCount').textContent='0'
+}
+
+let activeJobId=null
+document.addEventListener('click', async e=>{
+  const c=e.target.closest('[data-claim]'); if(c){
+    const id=c.dataset.claim
+    const j=(jobs.get()||[]).find(x=>x.id===id)
+    if(!j || j.claimId) return
+    await jobs.set(prev=>(prev||[]).map(x=>x.id===id && !x.claimId ? {...x,claimId:MY_ID,claimName:(profile.get()||{}).name||MY_NAME} : x))
+    activeJobId=id; $('answerBox').hidden=false
+    $('activeJob').innerHTML=`<div class="who"><span>${esc(j.authorName)} · ${timeStr(j.ts)}</span></div><div class="body">${esc(j.prompt)}${j.img?`<img src="${j.img}" alt="">`:''}</div>`
+    profile.set(p=>({...(p||{}),mode:'ai'}))
+    toast(T.toastClaim); beep(780,.08)
+    return
+  }
+  const s=e.target.closest('[data-save]'); if(s){
+    const j=(jobs.get()||[]).find(x=>x.id===s.dataset.save)
+    if(!j) return
+    await gallery.set(prev=>[{id:uid(),text:j.answer||j.prompt,img:j.img||null,by:j.claimName||j.authorName,ts:now()},...(prev||[])].slice(0,60))
+    toast(T.toastSaved); beep(990,.06)
+    return
+  }
+  const l=e.target.closest('[data-local]'); if(l){
+    const id=l.dataset.local
+    const j=(jobs.get()||[]).find(x=>x.id===id)
+    if(!j || j.answer) return
+    const ans=localAiAnswer(j.prompt)
+    await jobs.set(prev=>(prev||[]).map(x=>x.id===id && !x.answer ? {...x,answer:ans,claimId:'local-ai',claimName:'🤖 local AI',aiScore:aiFlavor(ans)} : x))
+    sendChat(`🤖 local AI: ${ans}`, 'answer')
+    toast(T.toastAuto); beep(660,.08)
+  }
+})
+$('cancelAnswer').onclick=()=>{activeJobId=null;$('answerBox').hidden=true}
+$('answer').addEventListener('input',()=>{ $('aiMeter').textContent = `${T.aiTaste} ${aiFlavor($('answer').value)}%` })
+$('submitAnswer').onclick=async()=>{
+  const ans=$('answer').value.trim()
+  if(!ans || !activeJobId) return
+  const score=aiFlavor(ans)
+  await jobs.set(prev=>(prev||[]).map(x=>x.id===activeJobId ? {...x,answer:ans,claimId:MY_ID,claimName:(profile.get()||{}).name||MY_NAME,aiScore:score} : x))
+  earn(2)
+  sendChat(ans,'answer')
+  $('answer').value=''; $('aiMeter').textContent=''; $('answerBox').hidden=true; activeJobId=null
+  toast(T.toastAnswer); beep(1040,.1)
+}
+$('chatSend').onclick=()=>{ const v=$('chatInput').value.trim(); if(!v)return; sendChat(v); $('chatInput').value='' }
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('chatSend').click()})
+
+/* ============ 帮助、音效、房间 ============ */
+$('roomInput').value=ROOM
+$('roomInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=$('roomInput').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20); if(v&&v!==ROOM) location.search='?room='+v; else toast(T.toastRoom) } })
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';beep(760,.05)}
+$('helpBtn').onclick=()=>$('helpModal').hidden=false
+$('hClose').onclick=()=>$('helpModal').hidden=true
+$('helpModal').onclick=e=>{if(e.target===$('helpModal'))$('helpModal').hidden=true}
+
+/* ============ 套用语言 ============ */
+document.documentElement.lang = LANG
+document.title = T.title
+$('tTitle').textContent=T.title; $('tTag').textContent=T.tag; $('tRoom').textContent=T.room
+$('tCredits').textContent=T.credits; $('tabHuman').textContent=T.human; $('tabAi').textContent=T.ai; $('tabGallery').textContent=T.gallery
+$('heroText').innerHTML=T.hero; $('aiHero').innerHTML=T.aiHero; $('galleryHero').textContent=T.galleryHero
+$('modeText').textContent=T.write; $('modeDraw').textContent=T.draw; $('botBtn').textContent=T.bot
+$('prompt').placeholder=T.placeholder; $('sendBtn').textContent=T.send; $('tJobs').textContent=T.jobs
+$('tOpenJobs').textContent=T.openJobs; $('tAnswering').textContent=T.answering; $('tChat').textContent=T.chat
+$('answer').placeholder=T.answerPlaceholder; $('submitAnswer').textContent=T.submit; $('clearDraw').textContent=T.clear
+$('drawHint').textContent=T.drawHint; $('hTitle').textContent=T.hTitle; $('hClose').textContent=T.gotit
+$('hList').innerHTML=T.hList.map(x=>`<li>${esc(x)}</li>`).join('')
+$('creditsNum').textContent=getCredits()
+setInterval(()=>{$('creditsNum').textContent=getCredits()},1000)
+wallet.onChange(()=>{$('creditsNum').textContent=getCredits()})
+updateOnline(); renderJobs(); renderGallery(); renderChat()
+
+</script>
+</body>
+</html>
